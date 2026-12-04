@@ -31,21 +31,34 @@ Ask these together, in one message, with the options listed:
 2. **Which Airtable plan?** Free / Team / Business / Enterprise / Not sure.
 3. **Does everyone who works in the base have their own Airtable login?** Yes / No, some share or use forms / Outside people use a portal / Not sure.
 
-Then say: "This reads the structure plus a sample of up to 200 records per table and doesn't change anything. It takes a few minutes."
+Then say: "This reads the base's structure, automations and record counts, and doesn't change anything. Your records' contents stay out of the report. It takes a few minutes."
 
 ## Step 2: Collect
 
 Work through these in order. Keep notes as you go; you'll need IDs later.
 
-1. **Tables and fields:** `list_tables_for_base`, then `get_table_schema` for all tables (batch several tables per call). Keep each field's type and config: formula text, link targets, lookup/rollup sources, select options, descriptions.
-2. **Record counts:** for each table, `list_records_for_table` with `fieldIds` set to the primary field only and `pageSize` 8000; follow `nextCursor` until done, or stop at 50,000 and record "50,000+".
-3. **Record sample:** for each table, `list_records_for_table` with `pageSize` 200 and all fields. For tables with more than 80 fields, fetch the fields in batches of about 40. Compute per field: fill rate (% non-empty), distinct-value count for text and select fields, and whether values look like dates, numbers, emails, URLs, lists or people's names. Don't keep the values after you've computed this.
-4. **Automations:** `list_automations`; then `get_automation` for each (up to 60). For each automation, `list_automation_runs` with `pageSize` 50; note runs, failures, failing step and error category.
+### Read data without reading people's data
+
+Bases hold names, emails, pay and HR details. The audit needs counts, not values. On every `list_records_for_table` call:
+- **Always pass `fieldIds`.** Without it, one record can return hundreds of linked names.
+- **Never request** the primary field, link fields, `createdBy`/`lastModifiedBy`, email, phone or long-text fields unless a check truly needs them. Their values are names and personal details.
+- **Prefer exact counts to samples.** `pageSize: 1` returns `metadata.totalRecordCount`, so one tiny call answers "how many records match?"
+- If a large result is saved to a file rather than shown, analyse it with a local script that prints only counts and percentages. Never print the values.
+
+### Steps
+
+1. **Tables and fields:** `list_tables_for_base`, then `get_table_schema`. Batch small tables together; fetch wide tables (60+ fields) or tables with large select fields on their own, because lookups repeat a select's full option list. Keep each field's type and config: formula text, link targets, lookup/rollup sources, select options, descriptions and `isValid`.
+2. **Record counts:** per table, `list_records_for_table` with `pageSize: 1` and `fieldIds` set to one harmless field (a number, date, checkbox or select). Read `metadata.totalRecordCount`.
+3. **Fill rates (for dead fields):** for each field people type into (skip formula, lookup, rollup, count, created/modified time and by, button, autonumber, AI fields):
+   - Tables up to 1,000 records: one sample of up to 200 records, requesting the input fields in batches of about 25 (excluding the personal ones listed above), and compute fill % per field.
+   - Larger tables, or any field the sample shows as under 5% filled: exact count with `pageSize: 1`, the same harmless `fieldIds`, and `filters: {"operands":[{"operator":"isNotEmpty","operands":["<fieldId>"]}]}`. For **checkbox** fields use `{"operator":"=","operands":["<fieldId>", true]}`, since `isNotEmpty` fails on checkboxes. Fill % = matched ÷ total.
+   - For text and select fields you sampled, also note distinct-value counts and whether values look like dates, numbers, emails, URLs, lists or people's names. Don't keep the values.
+4. **Automations:** `list_automations`, then `get_automation` for each (up to 60): trigger, conditions, actions, script bodies and input variables. For runs, call `list_automation_runs` with status `failure` and `pageSize` 20 per automation, and note how many failures, the latest failure date, and the failing step and error type where given. Some failures carry no detail; record them as "no detail". The tool gives no run totals, so don't compute a failure rate.
 5. **Interfaces:** `list_pages_for_base` with `shouldIncludeTableSchema: false`. Note page names, page types, source tables and dashboard elements.
 
 If a call fails with a permission error, note it under `not_visible` and carry on. Never stop the whole audit for one failed call.
 
-Tell the user briefly when each stage is done ("Read 12 tables and 318 fields. Now sampling records…").
+Tell the user briefly when each stage is done ("Read 12 tables and 318 fields. Now counting records…").
 
 ## Step 3: Run the checks
 
@@ -63,7 +76,7 @@ Go through `references/checks.md` section by section. For each check, decide hit
 2. Replace the example `REPORT` object (between the `REPORT_START` and `REPORT_END` markers) with the data for this base, in the shape in `references/scoring.md`. Change nothing else in the file.
 3. Output it:
    - **In Claude.ai or the Claude app:** create an HTML artifact with the full filled-in file, titled `Airtable Health Check: <base name>`.
-   - **In Claude Code or anywhere with a file system:** write `airtable-health-check-<base-name>-<date>.html` in the current folder and give the path.
+   - **In Claude Code or anywhere with a file system:** write `airtable-health-check-<base-slug>-<YYYY-MM-DD>.html` in the current folder and give the path. The slug is the base name in lowercase ASCII letters, digits and hyphens: emoji, slashes and other symbols are dropped.
 
 ## Step 5: Wrap up in chat
 

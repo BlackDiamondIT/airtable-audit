@@ -26,7 +26,7 @@ You do **not** compute scores. The report template computes them from the findin
 - A check counts at most 3 times per table. Further findings of the same check in the same table are shown but not scored.
 - Overall = weighted average. Grades: A 90+, B 75–89, C 60–74, D 40–59, F under 40.
 
-So: list **one finding per check per table**. When a check hits many fields in one table (e.g. 30 dead fields), make **one** finding that names the count and puts the full list in the appendix.
+So: list **one finding per check per table**. When a check applies to the base as a whole (e.g. AS-04, AU-08, HY-03), make one finding with `table` set to `"Base-wide"` and name the tables in `where`. When a check hits many fields in one table (e.g. 30 dead fields), make **one** finding that names the count and puts the full list in the appendix.
 
 ## Rough time-lost estimates
 
@@ -39,7 +39,7 @@ Only on `high` and `critical` findings. Always use these ranges, never invent yo
 | DM-07 (split tables of the same thing) | 2–5 hrs/month (duplicate upkeep, merged reporting) |
 | FD-01 high variant (15+ dead fields in a table) | 1–2 hrs/month (confusion, slower building) |
 | FD-08 (formula/lookup errors) | 1–3 hrs/month (wrong numbers, manual checks) |
-| AU-01 (failing automations) | 1–2 hrs per 10 failed runs, plus work that silently didn't happen |
+| AU-01 (failing automations, failures in the last 30 days) | 1–2 hrs per 10 failed runs, plus work that silently didn't happen. `null` when every failure is older |
 | AS-01 high variant (dropdown owner + interfaces) | 1–3 hrs/month (manual filtering per person) |
 | AU-05, AU-11, AS-07, SP-01 | No time estimate. Show the risk instead: `null` hours, and say the risk in `detail` |
 
@@ -87,7 +87,7 @@ Fill the `REPORT` object in `assets/report-template.html` with exactly this shap
   ],
   "appendix": {
     "dead_fields": [ { "table": "Clients", "field": "Old Status", "fill_pct": 0 } ],
-    "automation_runs": [ { "name": "New lead → Slack", "runs": 50, "failures": 0, "last_error": "" } ],
+    "automation_runs": [ { "name": "New lead → Slack", "runs": "n/a", "failures": 0, "last_error": "" } ],
     "record_counts": [ { "table": "Clients", "records": "1,204" } ],
     "not_visible": [ "Views and their filters", "Extensions", "Sync configurations", "Collaborator permissions", "Record history" ]
   }
@@ -100,3 +100,4 @@ Rules:
 - `notes` holds `info` items (AS-08, AS-09 and similar). Don't repeat them in `findings`.
 - Severity keys are lowercase: `critical`, `high`, `medium`, `low`.
 - Area keys must match the table above, or the finding won't be scored.
+- `automation_runs[].runs` is `"n/a"` unless you actually counted all runs: the runs tool gives no totals. `failures` is the number of failed runs found; `last_error` is the error type and date, never record data.

@@ -16,7 +16,7 @@ Give Claude your Airtable base and get back a scored health-check report: what's
 You get an **A–F grade**, a score per area, **the top fixes in plain business terms**, and every finding with how to fix it.
 → See a [sample report](examples/sample-report.html).
 
-**Read-only and private.** The skill never changes your base. It reads the structure plus a sample of up to 200 records per table to measure things like how full each field is. The report never includes your record values, only field and table names, counts and percentages. Everything runs inside your own Claude account.
+**Read-only and private.** The skill never changes your base. It reads the structure, the automations and record counts, using exact filtered counts to measure things like how full each field is, so it barely touches your actual data. The report never includes your record values, only field and table names, counts and percentages. Everything runs inside your own Claude account.
 
 ---
 
