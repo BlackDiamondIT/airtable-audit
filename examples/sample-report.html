@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airtable Health Check</title>
+<title>Airtable Audit</title>
 <style>
   :root {
     --ink: #14161a; --muted: #5d6470; --line: #e4e7ec; --panel: #f7f8fa; --bg: #ffffff;
@@ -414,13 +414,13 @@ function render(R) {
   const S = score(R);
   const app = document.getElementById("app");
   const b = R.base || {};
-  document.title = "Airtable Health Check: " + (b.name || "");
+  document.title = "Airtable Audit: " + (b.name || "");
 
   // Header
   const ring = el("div", { class: "ring", style: `background: conic-gradient(${color(S.overall)} ${S.overall * 3.6}deg, var(--line) 0)` },
     el("div", { class: "ring-inner" }, el("div", {}, el("div", { class: "grade", style: `color:${color(S.overall)}` }, S.grade), el("div", { class: "score" }, S.overall + " / 100"))));
   app.append(
-    el("div", { class: "eyebrow" }, "Airtable Health Check"),
+    el("div", { class: "eyebrow" }, "Airtable Audit"),
     el("div", { class: "hero" }, ring, el("div", {},
       el("h1", {}, b.name || "Your base"),
       el("p", { class: "verdict" }, R.verdict || ""),
@@ -491,8 +491,8 @@ function render(R) {
     const f = (R.findings || []).find(x => x.id === t.id && (!t.table || x.table === t.table)) || {};
     return "- " + (f.title || t.id) + (t.table ? " (" + t.table + ")" : "");
   });
-  const subject = `Airtable Health Check review: ${b.name || "my base"}`;
-  const body = `Hi ${CONTACT.name.split(" ")[0]},\n\nI ran the Airtable Health Check on "${b.name || "my base"}". It scored ${S.overall}/100 (${S.grade}).\n\nTop issues:\n${top.join("\n")}\n\nI'd like a review. (I'll attach or paste the report.)\n\nThanks,\n`;
+  const subject = `Airtable Audit review: ${b.name || "my base"}`;
+  const body = `Hi ${CONTACT.name.split(" ")[0]},\n\nI ran the Airtable Audit on "${b.name || "my base"}". It scored ${S.overall}/100 (${S.grade}).\n\nTop issues:\n${top.join("\n")}\n\nI'd like a review. (I'll attach or paste the report.)\n\nThanks,\n`;
   const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   app.append(el("div", { class: "cta" },
     el("h2", {}, "Want a second pair of eyes?"),
@@ -503,7 +503,7 @@ function render(R) {
     el("div", { class: "fallback" }, "Button not opening your email? Write to ", el("a", { href: "mailto:" + CONTACT.email }, CONTACT.email), ".")
   ));
 
-  app.append(el("footer", {}, "Read-only audit of structure, automations and record counts. No record values are included in this report. Time estimates are rough. Made with the free Airtable Health Check by Joe Pino: claudeconsultant.net/aa"));
+  app.append(el("footer", {}, "Read-only audit of structure, automations and record counts. No record values are included in this report. Time estimates are rough. Made with the free Airtable Audit by Joe Pino: claudeconsultant.net/airtable-audit"));
 }
 
 render(REPORT);

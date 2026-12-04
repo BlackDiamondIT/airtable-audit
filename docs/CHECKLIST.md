@@ -1,4 +1,4 @@
-# Airtable Base Health Check: audit checklist (DRAFT v0.3)
+# Airtable Audit: audit checklist (DRAFT v0.3)
 
 > **For Joe to mark up.** For each check, edit the wording, change the severity, or strike it.
 > Notes in `[?]` were open questions; they are settled under Decisions at the end.

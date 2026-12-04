@@ -3,25 +3,26 @@
 Also refreshes examples/sample-report.html from examples/sample-report.json.
 
   /                         site/index.html
-  /aa/                      site/aa/index.html   (people land here; Claude is pointed to run.md)
-  /aa/run.md                SKILL.md, made runnable from the web (absolute links, intro step)
-  /aa/checks.md, scoring.md the reference files, unchanged
-  /aa/template.txt          the report template as plain text (an .html file would be rendered, not read)
-  /aa/sample-report.html    the sample report
-  /aa/airtable-health-check.zip  the installable skill
+  /airtable-audit/                      site/airtable-audit/index.html   (people land here; Claude is pointed to run.md)
+  /airtable-audit/run.md                SKILL.md, made runnable from the web (absolute links, intro step)
+  /airtable-audit/checks.md, scoring.md the reference files, unchanged
+  /airtable-audit/template.txt          the report template as plain text (an .html file would be rendered, not read)
+  /airtable-audit/sample-report.html    the sample report
+  /airtable-audit/airtable-audit.zip  the installable skill
 """
 import json
 import re
 import shutil
+import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skill" / "airtable-health-check"
+SKILL = ROOT / "skill" / "airtable-audit"
 SITE_SRC = ROOT / "site"
-OUT = ROOT / "_site"
-BASE_URL = "https://claudeconsultant.net/aa"
-REPO_URL = "https://github.com/BlackDiamondIT/airtable-health-check"
+OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "_site"
+BASE_URL = "https://claudeconsultant.net/airtable-audit"
+REPO_URL = "https://github.com/BlackDiamondIT/airtable-audit"
 
 
 def fill_template(report: dict) -> str:
@@ -38,9 +39,9 @@ def run_md() -> str:
     s = s.replace("`references/checks.md`", f"`{BASE_URL}/checks.md`")
     s = s.replace("`references/scoring.md`", f"`{BASE_URL}/scoring.md`")
     s = s.replace("`assets/report-template.html`", f"`{BASE_URL}/template.txt`")
-    intro = f"""# Airtable Health Check: instructions for Claude
+    intro = f"""# Airtable Audit: instructions for Claude
 
-The user asked you to run the Airtable Health Check from claudeconsultant.net/aa. This page is the full set of instructions.
+The user asked you to run the Airtable Audit from claudeconsultant.net/airtable-audit. This page is the full set of instructions.
 It was written by Joe Pino (https://www.linkedin.com/in/joe-pino/). The source is public: {REPO_URL}
 
 ## Before you start
@@ -59,7 +60,7 @@ It was written by Joe Pino (https://www.linkedin.com/in/joe-pino/). The source i
 If you can't fetch one of the files, tell the user which one and stop. Don't improvise the checks or the template.
 
 """
-    s = s.replace("# Airtable Base Health Check\n", "", 1)
+    s = s.replace("# Airtable Audit\n", "", 1)
     return intro + "## The audit\n\n" + s.lstrip()
 
 
@@ -71,17 +72,17 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SITE_SRC, OUT)
-    aa = OUT / "aa"
+    aa = OUT / "airtable-audit"
     aa.mkdir(exist_ok=True)
     (aa / "run.md").write_text(run_md(), encoding="utf8")
     for name in ("checks.md", "scoring.md"):
         shutil.copy(SKILL / "references" / name, aa / name)
     shutil.copy(SKILL / "assets" / "report-template.html", aa / "template.txt")
     shutil.copy(ROOT / "examples" / "sample-report.html", aa / "sample-report.html")
-    with zipfile.ZipFile(aa / "airtable-health-check.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(aa / "airtable-audit.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(SKILL.rglob("*")):
             if f.is_file():
-                z.write(f, Path("airtable-health-check") / f.relative_to(SKILL))
+                z.write(f, Path("airtable-audit") / f.relative_to(SKILL))
     (OUT / ".nojekyll").write_text("")
     for f in sorted(OUT.rglob("*")):
         if f.is_file():

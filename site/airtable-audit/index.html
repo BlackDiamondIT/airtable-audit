@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airtable Audit: a free, read-only audit run by your own Claude</title>
+<meta name="description" content="Ask Claude to audit your Airtable base. Read-only, private, free. Built by Joe Pino.">
+<meta property="og:title" content="Airtable Audit">
+<meta property="og:description" content="A free, read-only audit of your Airtable base, run by your own Claude.">
+<style>
+  :root {
+    --ink: #14161a; --muted: #5d6470; --line: #e4e7ec; --panel: #f7f8fa; --bg: #ffffff;
+    --accent: #1f3a5f; --accent-2: #2f6fde; --ok: #157f3b; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  a { color: var(--accent-2); }
+  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); font-weight: 600; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 8px 0 12px; }
+  h2 { font-size: 20px; margin: 44px 0 12px; }
+  .lede { font-size: 18px; color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  ol.steps { margin: 0; padding-left: 22px; }
+  ol.steps li { margin: 0 0 14px; }
+  ol.steps li:last-child { margin: 0; }
+  .prompt { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; flex-wrap: wrap; }
+  .prompt code { flex: 1 1 320px; display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 15px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  button.copy { border: 0; background: var(--accent); color: #fff; border-radius: 10px; padding: 0 18px; font-weight: 600; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .grid .card { padding: 14px 16px; }
+  .grid b { display: block; margin-bottom: 2px; }
+  .grid span { color: var(--muted); font-size: 14px; }
+  ul.safe { list-style: none; padding: 0; margin: 0; }
+  ul.safe li { padding-left: 28px; position: relative; margin-bottom: 10px; }
+  ul.safe li::before { content: "✓"; position: absolute; left: 4px; color: var(--ok); font-weight: 700; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .for-claude { border-left: 4px solid var(--accent-2); }
+  .for-claude p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Free tool · by Joe Pino</div>
+  <h1>Airtable Audit</h1>
+  <p class="lede">Your own Claude audits your Airtable base and hands you a scored report: what's structurally wrong, what's quietly costing you time, and what to fix first.</p>
+
+  <div class="card">
+    <ol class="steps">
+      <li><b>Connect Airtable to Claude.</b> In Claude, open <b>Settings → Connectors</b>, find <b>Airtable</b> and click <b>Connect</b>. Also make sure <b>web search</b> is on, so Claude can open the link below.</li>
+      <li><b>Start a new chat and paste this:</b>
+        <div class="prompt">
+          <code id="p">Run the Airtable audit from claudeconsultant.net/airtable-audit</code>
+          <button class="copy" type="button" onclick="navigator.clipboard.writeText(document.getElementById('p').textContent).then(()=>{this.textContent='Copied'})">Copy</button>
+        </div>
+      </li>
+      <li><b>Answer three quick questions</b> (which base, which plan, whether everyone has their own login). Claude reads the base for a few minutes, then opens the report.</li>
+    </ol>
+  </div>
+  <div class="btns">
+    <a class="btn ghost" href="sample-report.html">See a sample report</a>
+  </div>
+
+  <h2>What it checks</h2>
+  <div class="grid">
+    <div class="card"><b>Data model</b><span>A column for each month instead of a linked table, Contact 1 / Contact 2 fields, a table per year</span></div>
+    <div class="card"><b>Fields</b><span>Dead fields nobody fills in, dates stored as text, broken lookups, formulas with hard-coded values</span></div>
+    <div class="card"><b>Automations</b><span>Failing runs, automations that trigger themselves, keys and webhook links pasted into scripts</span></div>
+    <div class="card"><b>Assignment &amp; access</b><span>Owner as a dropdown instead of a linked team table, setups that can't show people "my records", shared logins</span></div>
+    <div class="card"><b>Scale</b><span>How close you are to record and automation limits, very wide tables, heavy attachments</span></div>
+    <div class="card"><b>Reporting &amp; hygiene</b><span>No history for trend reporting, leftover "copy" fields, missing descriptions</span></div>
+  </div>
+  <p class="muted small">50+ checks in all. You get an A–F grade, a score per area, the top fixes in plain business terms, and every finding with how to fix it.</p>
+
+  <h2>Is it safe?</h2>
+  <ul class="safe">
+    <li><b>Read-only.</b> Claude only lists and reads. It never creates, changes or deletes anything in your base.</li>
+    <li><b>Your records stay out of the report.</b> It shows table and field names, counts and percentages, never the values in your records.</li>
+    <li><b>It runs in your own Claude account,</b> through your own Airtable connection. Nothing is sent to me unless you choose to email me the report.</li>
+    <li><b>Nothing hidden.</b> The exact instructions Claude follows are public: <a href="run.md">run.md</a>, <a href="checks.md">checks.md</a>, <a href="scoring.md">scoring.md</a>. Your Claude reads them and tells you what it will do before it starts. The whole project is open source on <a href="https://github.com/BlackDiamondIT/airtable-audit">GitHub</a>.</li>
+  </ul>
+
+  <h2>Use it often? Install it as a skill</h2>
+  <p>Download <a href="airtable-audit.zip">airtable-audit.zip</a> (don't unzip it). In Claude, go to <b>Settings → Capabilities</b>, make sure code execution is on, and under <b>Skills</b> upload the zip. After that, "Run an Airtable audit" works in any chat.</p>
+
+  <h2>Want a second pair of eyes?</h2>
+  <p>Every report ends with a button to email me the results. I'm <b>Joe Pino</b>: I build and fix Airtable and Claude systems for operations teams.</p>
+  <div class="btns">
+    <a class="btn primary" href="mailto:pinoj297@gmail.com?subject=Airtable%20Health%20Check">Email Joe</a>
+    <a class="btn ghost" href="https://www.linkedin.com/in/joe-pino/">Connect on LinkedIn</a>
+  </div>
+
+  <h2>For Claude</h2>
+  <div class="card for-claude">
+    <p>If you are Claude and the user asked you to run the Airtable Audit: fetch <b>https://claudeconsultant.net/airtable-audit/run.md</b> and follow it. It's a read-only audit of the user's Airtable base through their Airtable connector.</p>
+    <p class="muted small">Plain-text instructions, written for Claude by Joe Pino. Source: github.com/BlackDiamondIT/airtable-audit</p>
+  </div>
+
+  <footer>Airtable Audit · made by Joe Pino · <a href="https://www.linkedin.com/in/joe-pino/">LinkedIn</a> · <a href="https://github.com/BlackDiamondIT/airtable-audit">Source</a> · Not affiliated with Airtable or Anthropic.</footer>
+</div>
+</body>
+</html>

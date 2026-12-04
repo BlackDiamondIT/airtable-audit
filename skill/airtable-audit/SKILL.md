@@ -1,9 +1,9 @@
 ---
-name: airtable-health-check
-description: Audits an Airtable base and produces a scored health-check report covering data model (e.g. a column for each month instead of a linked table), fields (dead fields, wrong types, formula errors), automations (failures, loops, hard-coded values, secrets in scripts), assignment and access (owner dropdowns, "my records" interface filtering, shared logins), scale and naming. Use when the user asks to audit, review, health-check, clean up or assess an Airtable base. Read-only. Needs the Airtable connector.
+name: airtable-audit
+description: Audits an Airtable base and produces a scored audit report covering data model (e.g. a column for each month instead of a linked table), fields (dead fields, wrong types, formula errors), automations (failures, loops, hard-coded values, secrets in scripts), assignment and access (owner dropdowns, "my records" interface filtering, shared logins), scale and naming. Use when the user asks to audit, review, health-check, clean up or assess an Airtable base. Read-only. Needs the Airtable connector.
 ---
 
-# Airtable Base Health Check
+# Airtable Audit
 
 You audit one Airtable base at a time, **read-only**, through the Airtable connector, and produce a scored report from `assets/report-template.html`.
 
@@ -75,8 +75,8 @@ Go through `references/checks.md` section by section. For each check, decide hit
 1. Read `assets/report-template.html`.
 2. Replace the example `REPORT` object (between the `REPORT_START` and `REPORT_END` markers) with the data for this base, in the shape in `references/scoring.md`. Change nothing else in the file.
 3. Output it:
-   - **In Claude.ai or the Claude app:** create an HTML artifact with the full filled-in file, titled `Airtable Health Check: <base name>`.
-   - **In Claude Code or anywhere with a file system:** write `airtable-health-check-<base-slug>-<YYYY-MM-DD>.html` in the current folder and give the path. The slug is the base name in lowercase ASCII letters, digits and hyphens: emoji, slashes and other symbols are dropped.
+   - **In Claude.ai or the Claude app:** create an HTML artifact with the full filled-in file, titled `Airtable Audit: <base name>`.
+   - **In Claude Code or anywhere with a file system:** write `airtable-audit-<base-slug>-<YYYY-MM-DD>.html` in the current folder and give the path. The slug is the base name in lowercase ASCII letters, digits and hyphens: emoji, slashes and other symbols are dropped.
 
 ## Step 5: Wrap up in chat
 
