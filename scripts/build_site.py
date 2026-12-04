@@ -47,6 +47,9 @@ Files:
 """
 
 VERCEL = {
+    "framework": None,
+    "buildCommand": "",
+    "outputDirectory": "public",
     "cleanUrls": False,
     "trailingSlash": True,
     "redirects": [
@@ -117,7 +120,7 @@ def main():
                 z.write(f, Path("airtable-audit") / f.relative_to(SKILL))
     (aa / "llms.txt").write_text(LLMS_TXT, encoding="utf8")
     (OUT / "llms.txt").write_text(LLMS_TXT, encoding="utf8")
-    (OUT / "vercel.json").write_text(json.dumps(VERCEL, indent=2), encoding="utf8")
+    (ROOT / "vercel.json").write_text(json.dumps(VERCEL, indent=2) + "\n", encoding="utf8")
     after = {f for f in OUT.rglob("*") if f.is_file()}
     for stale in before - after:
         stale.unlink(missing_ok=True)
