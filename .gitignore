@@ -1,4 +1,7 @@
 dist/
 __pycache__/
 test-runs/
+public/.vercel/
+.vercel/
+public/.env*
 _site/

@@ -1,0 +1,18 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/airtable-audit",
+      "destination": "/aa/"
+    },
+    {
+      "source": "/airtable-audit/",
+      "destination": "/aa/"
+    },
+    {
+      "source": "/airtable-audit/:path+",
+      "destination": "/aa/:path+"
+    }
+  ]
+}

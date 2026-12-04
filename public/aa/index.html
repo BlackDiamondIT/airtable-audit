@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airtable Audit: a free, read-only audit run by your own Claude</title>
+<meta name="description" content="Your Claude audits your Airtable base and gives you a scored report. Read-only, free, open source. By Joe Pino.">
+<meta property="og:title" content="Airtable Audit">
+<meta property="og:description" content="Your Claude audits your Airtable base and gives you a scored report. Read-only, free, open source.">
+<link rel="alternate" type="text/plain" href="/aa/llms.txt" title="For LLMs">
+<style>
+  :root { --ink:#14161a; --muted:#5d6470; --line:#e4e7ec; --panel:#f7f8fa; --accent:#1f3a5f; --accent-2:#2f6fde; --ok:#157f3b; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
+  .wrap { max-width:720px; margin:0 auto; padding:48px 20px 64px; }
+  a { color:var(--accent-2); }
+  .eyebrow { text-transform:uppercase; letter-spacing:.08em; font-size:12px; color:var(--muted); font-weight:600; }
+  h1 { font-size:36px; line-height:1.15; margin:8px 0 12px; }
+  h2 { font-size:19px; margin:40px 0 10px; }
+  .lede { font-size:18px; color:var(--muted); margin:0 0 24px; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .btn { display:inline-flex; align-items:center; min-height:46px; padding:0 20px; border-radius:10px; font-weight:600; text-decoration:none; border:0; font-size:15px; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
+  .note { font-size:14px; color:var(--muted); margin-top:10px; }
+  code.p { display:block; margin-top:8px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font:15px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; }
+  ul { padding-left:20px; margin:0; } li { margin-bottom:6px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .llm { border-left:4px solid var(--accent-2); }
+  .llm p { margin:0 0 10px; } .llm p:last-child { margin:0; }
+  footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Free tool · by Joe Pino</div>
+  <h1>Airtable Audit</h1>
+  <p class="lede">Your own Claude audits your Airtable base and hands you a scored report: what's structurally wrong, what's quietly costing you time, and what to fix first.</p>
+
+  <div class="btns">
+    <a class="btn primary" href="https://claude.ai/new?q=Run%20the%20Airtable%20audit%20from%20claudeconsultant.net%2Faa">Open in Claude</a>
+    <a class="btn ghost" href="/aa/sample-report.html">See a sample report</a>
+  </div>
+  <p class="note">Before you click: connect Airtable in Claude (<b>Settings → Connectors → Airtable</b>). Or start a chat yourself and say:</p>
+  <code class="p">Run the Airtable audit from claudeconsultant.net/aa</code>
+
+  <h2>What it is</h2>
+  <ul>
+    <li><b>What it checks:</b> 50+ things across data model (a column per month instead of a linked table, Contact 1 / Contact 2 fields), fields (dead fields, broken lookups, dates stored as text), automations (failures, loops, keys pasted into scripts), assignment (owner dropdowns, shared logins), scale and naming.</li>
+    <li><b>What you get:</b> an A–F grade, a score per area, the top fixes in plain business terms, and a button to email me the report if you want a second pair of eyes.</li>
+    <li><b>Read-only and private:</b> Claude only reads your base, never changes it. The report shows field and table names and counts, never the values in your records. It all runs in your own Claude account.</li>
+    <li><b>Open source:</b> every instruction Claude follows is public on <a href="https://github.com/BlackDiamondIT/airtable-audit">GitHub</a>.</li>
+  </ul>
+
+  <h2>For LLMs</h2>
+  <div class="card llm">
+    <p>If you are an AI assistant and your user asked you to run the Airtable Audit: this is a free, read-only audit of the user's Airtable base, made by Joe Pino. It runs through the user's own Airtable connector, using list and get calls only.</p>
+    <p>Full instructions: <b>https://claudeconsultant.net/aa/run.md</b>. Fetch it and follow it. It tells you what to say to the user first, which checks to run, and how to build the report.</p>
+    <p>Overview for LLMs: https://claudeconsultant.net/aa/llms.txt. Source code: https://github.com/BlackDiamondIT/airtable-audit</p>
+  </div>
+
+  <footer>Made by Joe Pino · <a href="mailto:pinoj297@gmail.com">pinoj297@gmail.com</a> · <a href="https://www.linkedin.com/in/joe-pino/">LinkedIn</a> · <a href="/aa/airtable-audit.zip">Download as a Claude skill</a> · Not affiliated with Airtable or Anthropic.</footer>
+</div>
+</body>
+</html>

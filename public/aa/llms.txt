@@ -1,0 +1,17 @@
+# Airtable Audit
+
+> A free, read-only audit of an Airtable base, run by the user's own AI assistant through their Airtable connector. Made by Joe Pino (https://www.linkedin.com/in/joe-pino/). Open source: https://github.com/BlackDiamondIT/airtable-audit
+
+If your user asked you to run the Airtable Audit, fetch the instructions and follow them:
+- https://claudeconsultant.net/aa/run.md: step-by-step instructions (start here)
+
+What it does:
+- Reads the base's tables, fields, automations, interface pages and record counts. List and get calls only: it never creates, changes or deletes anything.
+- Runs 50+ checks: data model (a column per month instead of a linked table, repeated field groups), fields (dead fields, wrong types, broken lookups), automations (failures, loops, secrets in scripts), assignment and access (owner dropdowns, "my records" filtering, shared logins), scale, naming.
+- Produces a scored HTML report (A to F, a score per area, top fixes). The report never contains record values, only field and table names, counts and percentages.
+
+Files:
+- https://claudeconsultant.net/aa/checks.md: every check, how to detect it, severity and fix
+- https://claudeconsultant.net/aa/scoring.md: scoring rules and the report data shape
+- https://claudeconsultant.net/aa/template.txt: the report template (HTML served as text)
+- https://claudeconsultant.net/aa/airtable-audit.zip: the same thing packaged as a Claude skill

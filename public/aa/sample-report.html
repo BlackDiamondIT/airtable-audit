@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airtable Audit</title>
+<style>
+  :root {
+    --ink: #14161a; --muted: #5d6470; --line: #e4e7ec; --panel: #f7f8fa; --bg: #ffffff;
+    --accent: #1f3a5f; --accent-2: #2f6fde;
+    --crit: #b42318; --high: #d9480f; --med: #b08800; --low: #5d6470; --ok: #157f3b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0; }
+  h2 { font-size: 18px; margin: 36px 0 12px; }
+  h3 { font-size: 15px; margin: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+
+  /* header */
+  .hero { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; margin-top: 10px; }
+  .ring { width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; position: relative; }
+  .ring-inner { width: 106px; height: 106px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; text-align: center; }
+  .grade { font-size: 38px; font-weight: 700; line-height: 1; }
+  .score { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .verdict { font-size: 17px; margin: 8px 0 10px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+  .facts b { color: var(--ink); font-weight: 600; }
+
+  /* scorecard */
+  .areas { display: grid; gap: 10px; }
+  .area { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 54px; gap: 12px; align-items: center; }
+  .bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 99px; }
+  .area .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  /* lists */
+  .strengths { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+  .strengths li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 8px; }
+  .fixes { counter-reset: fix; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .fixes li { counter-increment: fix; display: grid; grid-template-columns: 30px 1fr; gap: 10px; }
+  .fixes li::before { content: counter(fix); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+
+  /* findings */
+  .finding { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; background: var(--bg); }
+  .f-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .chip { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px; color: #fff; }
+  .chip.critical { background: var(--crit); } .chip.high { background: var(--high); }
+  .chip.medium { background: var(--med); } .chip.low { background: var(--low); }
+  .chip.id { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .f-where { font-size: 13px; color: var(--muted); }
+  .f-fix { margin-top: 6px; }
+  .f-fix b { color: var(--accent); }
+  .est { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--high); background: #fff4ec; border-radius: 6px; padding: 2px 8px; }
+  .unscored { font-size: 12px; color: var(--muted); font-style: italic; }
+  .empty { color: var(--ok); font-weight: 600; }
+
+  /* appendix */
+  details { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; background: var(--bg); }
+  summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+  .tbl-wrap { overflow-x: auto; padding: 0 16px 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* CTA */
+  .cta { margin-top: 40px; background: var(--accent); color: #fff; border-radius: 16px; padding: 26px 24px; }
+  .cta h2 { margin: 0 0 6px; color: #fff; }
+  .cta p { margin: 0 0 16px; color: #dbe4f0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: #fff; color: var(--accent); }
+  .btn.ghost { border: 1px solid rgba(255,255,255,.5); color: #fff; }
+  .cta .fallback { margin-top: 12px; font-size: 13px; color: #c3d0e2; }
+  .cta .fallback a { color: #fff; }
+  footer { margin-top: 26px; font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 560px) {
+    .hero { grid-template-columns: 1fr; justify-items: start; }
+    .area { grid-template-columns: 1fr 54px; }
+    .area .bar { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media print {
+    .cta .btns { display: none; }
+    details { break-inside: avoid; }
+    details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============ Filled in by Claude: replace only the object between the markers ============ */
+/* REPORT_START */
+const REPORT = {
+  "base": {
+    "name": "Agency Ops Hub (sample)",
+    "audited_at": "2026-12-04",
+    "plan": "Team",
+    "own_logins": "No, some share or use forms",
+    "tables": 11,
+    "fields": 286,
+    "records_counted": 18940,
+    "automations": 17,
+    "interface_pages": 5,
+    "sample_size": 200
+  },
+  "verdict": "A base that runs the agency day to day, but monthly reporting is built by hand and nobody can get a clean 'my clients' view. Two fixes would remove most of the weekly busywork.",
+  "strengths": [
+    "Projects, Clients and Invoices are properly linked, so every invoice traces back to a client.",
+    "14 of 17 automations ran with no failures in their recent history.",
+    "Status fields use a small, consistent set of options across tables."
+  ],
+  "top_fixes": [
+    {
+      "id": "DM-01",
+      "table": "Clients",
+      "why": "Retainer revenue sits in 12 month columns, so every January someone adds fields and year-over-year reporting is copy-paste."
+    },
+    {
+      "id": "AU-01",
+      "table": "Base-wide",
+      "why": "The invoice reminder automation failed 23 times this month, so some clients never got their reminder."
+    },
+    {
+      "id": "AS-01",
+      "table": "Projects",
+      "why": "Account manager is a dropdown of names, so you can't give each person a filtered 'my projects' page."
+    },
+    {
+      "id": "DM-07",
+      "table": "Leads 2025",
+      "why": "Leads are split across a 2025 and a 2026 table, so pipeline reports need both stitched together."
+    },
+    {
+      "id": "AS-07",
+      "table": "Base-wide",
+      "why": "One shared 'ops@' login created 71% of records, so there's no trail of who changed what."
+    }
+  ],
+  "findings": [
+    {
+      "id": "DM-01",
+      "area": "data_model",
+      "severity": "high",
+      "title": "Retainer revenue stored in a column per month",
+      "table": "Clients",
+      "where": "Jan Retainer … Dec Retainer (12 fields)",
+      "detail": "12 currency fields differ only by month name. A 2027 set would mean 12 more fields.",
+      "fix": "Create a Monthly Revenue table linked to Clients (Client, Month, Amount). Roll totals up to Clients and report by month from the new table.",
+      "est": "2–6 hrs/month"
+    },
+    {
+      "id": "AU-01",
+      "area": "automations",
+      "severity": "critical",
+      "title": "Invoice reminder automation is failing",
+      "table": "Base-wide",
+      "where": "Automation: Overdue invoice → email client (step 2, Send email)",
+      "detail": "23 failed runs in the last 30 days, latest yesterday. Error type: invalid recipient (empty email).",
+      "fix": "Add a condition so the automation only runs when the client's billing email is filled in, and fix the clients missing one.",
+      "est": "1–2 hrs per 10 failed runs, plus work that silently didn't happen"
+    },
+    {
+      "id": "AS-01",
+      "area": "assignment",
+      "severity": "high",
+      "title": "Account manager picked from a dropdown of names",
+      "table": "Projects",
+      "where": "Account Manager (single select, 9 options that are people's names)",
+      "detail": "There is a Team table, but Projects doesn't link to it. Two options are former staff.",
+      "fix": "Link Projects to the Team table (or use a User field if everyone has a seat). Then interface pages can filter to the viewer's own projects.",
+      "est": "1–3 hrs/month"
+    },
+    {
+      "id": "DM-07",
+      "area": "data_model",
+      "severity": "high",
+      "title": "Leads split into a table per year",
+      "table": "Leads 2025",
+      "where": "Leads 2025 and Leads 2026 (same 31 fields)",
+      "detail": "Two tables with identical structure that differ only by year.",
+      "fix": "Merge into one Leads table with a Year (or Created) field and filter by view.",
+      "est": "2–5 hrs/month"
+    },
+    {
+      "id": "AS-07",
+      "area": "assignment",
+      "severity": "high",
+      "title": "Signs of a shared login",
+      "table": "Base-wide",
+      "where": "Created by: one mailbox-style account on 71% of records",
+      "detail": "Projects and Tasks list six different assignees, but almost every record was created by the same generic account.",
+      "fix": "Give each regular user their own seat, and use forms or portal guests for occasional people.",
+      "est": null
+    },
+    {
+      "id": "FD-01",
+      "area": "fields",
+      "severity": "high",
+      "title": "22 dead fields",
+      "table": "Projects",
+      "where": "22 fields under 2% filled (full list in appendix)",
+      "detail": "None are used by a formula, lookup, automation or interface.",
+      "fix": "Hide them for 30 days, then delete the ones nobody missed.",
+      "est": "1–2 hrs/month"
+    },
+    {
+      "id": "DM-02",
+      "area": "data_model",
+      "severity": "medium",
+      "title": "Contacts stored as Contact 1 / Contact 2 / Contact 3",
+      "table": "Clients",
+      "where": "Contact 1–3 Name, Email, Phone (9 fields)",
+      "detail": "A repeating group of three contact slots.",
+      "fix": "Create a Contacts table linked to Clients, so a client can have any number of contacts."
+    },
+    {
+      "id": "FD-03",
+      "area": "fields",
+      "severity": "medium",
+      "title": "Dates and amounts stored as text",
+      "table": "Invoices",
+      "where": "Due Date (text), Amount Paid (text)",
+      "detail": "Sampled values look like dates and currency, but the fields are text, so they can't be sorted, summed or used in date filters.",
+      "fix": "Convert to Date and Currency fields after cleaning the few values that won't convert."
+    },
+    {
+      "id": "FD-08",
+      "area": "fields",
+      "severity": "high",
+      "title": "Broken lookup",
+      "table": "Invoices",
+      "where": "Project Budget (lookup)",
+      "detail": "The field it looked up was deleted, so the lookup is invalid.",
+      "fix": "Point the lookup at the current budget field, or delete it.",
+      "est": "1–3 hrs/month"
+    },
+    {
+      "id": "AU-05",
+      "area": "automations",
+      "severity": "medium",
+      "title": "Automation can trigger itself",
+      "table": "Tasks",
+      "where": "Automation: Task updated → set Last Touched",
+      "detail": "It watches all fields and also writes one of them, so each edit can fire a second run.",
+      "fix": "Watch only the fields that matter, or exclude Last Touched from the trigger."
+    },
+    {
+      "id": "SP-02",
+      "area": "scale",
+      "severity": "medium",
+      "title": "Very wide table",
+      "table": "Projects",
+      "where": "112 fields",
+      "detail": "Wide tables are slow to load and hard to build on.",
+      "fix": "Archive the dead fields first, then move rarely used groups (billing setup, onboarding) to linked tables."
+    },
+    {
+      "id": "HY-01",
+      "area": "hygiene",
+      "severity": "low",
+      "title": "Leftover copy fields",
+      "table": "Base-wide",
+      "where": "7 fields named 'copy' or numbered",
+      "detail": "Fields like 'Status copy' and 'Notes 2' suggest experiments that were never cleaned up.",
+      "fix": "Rename or delete them."
+    }
+  ],
+  "notes": [
+    {
+      "id": "SP-01",
+      "text": "18,940 records is about 38% of the Team plan's 50,000 per base. Merging the Leads tables won't change that much."
+    },
+    {
+      "id": "AS-09",
+      "text": "Two interface pages filter to the current user. That hides records but isn't security: anyone with base access can still open the table."
+    }
+  ],
+  "appendix": {
+    "dead_fields": [
+      {
+        "table": "Projects",
+        "field": "Old Status",
+        "fill_pct": 0
+      },
+      {
+        "table": "Projects",
+        "field": "Kickoff Notes 2",
+        "fill_pct": 0.4
+      },
+      {
+        "table": "Projects",
+        "field": "Budget (old)",
+        "fill_pct": 1.1
+      },
+      {
+        "table": "Clients",
+        "field": "Fax",
+        "fill_pct": 0
+      }
+    ],
+    "automation_runs": [
+      {
+        "name": "Overdue invoice → email client",
+        "runs": "n/a",
+        "failures": 23,
+        "last_error": "Invalid recipient, yesterday"
+      },
+      {
+        "name": "New lead → Slack",
+        "runs": "n/a",
+        "failures": 0,
+        "last_error": ""
+      },
+      {
+        "name": "Task updated → set Last Touched",
+        "runs": "n/a",
+        "failures": 0,
+        "last_error": ""
+      }
+    ],
+    "record_counts": [
+      {
+        "table": "Tasks",
+        "records": "9,812"
+      },
+      {
+        "table": "Leads 2025",
+        "records": "3,402"
+      },
+      {
+        "table": "Projects",
+        "records": "2,118"
+      },
+      {
+        "table": "Invoices",
+        "records": "1,904"
+      },
+      {
+        "table": "Clients",
+        "records": "412"
+      }
+    ],
+    "not_visible": [
+      "Views and their filters",
+      "Extensions",
+      "Sync configurations",
+      "Collaborator permissions",
+      "Record history"
+    ]
+  }
+};
+/* REPORT_END */
+
+/* ============ Contact details for the call to action ============ */
+const CONTACT = {
+  name: "Joe Pino",
+  email: "pinoj297@gmail.com",
+  linkedin: "https://www.linkedin.com/in/joe-pino/"
+};
+
+/* ============ Scoring rules (see references/scoring.md) ============ */
+const AREAS = [
+  { key: "data_model",  label: "Data model",                     weight: 30 },
+  { key: "fields",      label: "Fields",                         weight: 20 },
+  { key: "automations", label: "Automations",                    weight: 25 },
+  { key: "assignment",  label: "Assignment & access",            weight: 10 },
+  { key: "scale",       label: "Scale & performance",            weight: 10 },
+  { key: "hygiene",     label: "Reporting, interfaces & hygiene", weight: 5 }
+];
+const PENALTY = { critical: 15, high: 8, medium: 3, low: 1 };
+const SEV_ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
+const CAP_PER_CHECK_PER_TABLE = 3;
+
+function score(report) {
+  const counts = {};
+  const byArea = Object.fromEntries(AREAS.map(a => [a.key, 100]));
+  (report.findings || []).forEach(f => {
+    const pen = PENALTY[f.severity];
+    if (!pen || !(f.area in byArea)) { f._unscored = true; return; }
+    const k = f.id + "|" + (f.table || "");
+    counts[k] = (counts[k] || 0) + 1;
+    if (counts[k] > CAP_PER_CHECK_PER_TABLE) { f._unscored = true; return; }
+    byArea[f.area] = Math.max(0, byArea[f.area] - pen);
+  });
+  const total = AREAS.reduce((s, a) => s + a.weight, 0);
+  const overall = Math.round(AREAS.reduce((s, a) => s + byArea[a.key] * a.weight, 0) / total);
+  const grade = overall >= 90 ? "A" : overall >= 75 ? "B" : overall >= 60 ? "C" : overall >= 40 ? "D" : "F";
+  return { byArea, overall, grade };
+}
+
+function color(n) { return n >= 90 ? "var(--ok)" : n >= 75 ? "#3f8f4f" : n >= 60 ? "var(--med)" : n >= 40 ? "var(--high)" : "var(--crit)"; }
+
+/* ============ Rendering (text only, never innerHTML with report data) ============ */
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v; else if (k === "style") n.style.cssText = v; else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return n;
+}
+const fmt = n => (typeof n === "number" ? n.toLocaleString("en-US") : (n ?? "—"));
+
+function render(R) {
+  const S = score(R);
+  const app = document.getElementById("app");
+  const b = R.base || {};
+  document.title = "Airtable Audit: " + (b.name || "");
+
+  // Header
+  const ring = el("div", { class: "ring", style: `background: conic-gradient(${color(S.overall)} ${S.overall * 3.6}deg, var(--line) 0)` },
+    el("div", { class: "ring-inner" }, el("div", {}, el("div", { class: "grade", style: `color:${color(S.overall)}` }, S.grade), el("div", { class: "score" }, S.overall + " / 100"))));
+  app.append(
+    el("div", { class: "eyebrow" }, "Airtable Audit"),
+    el("div", { class: "hero" }, ring, el("div", {},
+      el("h1", {}, b.name || "Your base"),
+      el("p", { class: "verdict" }, R.verdict || ""),
+      el("div", { class: "facts" },
+        el("span", {}, el("b", {}, fmt(b.tables)), " tables"),
+        el("span", {}, el("b", {}, fmt(b.fields)), " fields"),
+        el("span", {}, el("b", {}, fmt(b.records_counted)), " records"),
+        el("span", {}, el("b", {}, fmt(b.automations)), " automations"),
+        el("span", {}, el("b", {}, fmt(b.interface_pages)), " interface pages"),
+        el("span", {}, "Plan: ", el("b", {}, b.plan || "—")),
+        el("span", {}, "Audited ", el("b", {}, b.audited_at || "—"))
+      )))
+  );
+
+  // Scorecard
+  app.append(el("h2", {}, "Scorecard"), el("div", { class: "card areas" }, AREAS.map(a => {
+    const n = S.byArea[a.key];
+    return el("div", { class: "area" }, el("div", {}, a.label, el("span", { class: "muted small" }, "  ·  " + a.weight + "%")),
+      el("div", { class: "bar" }, el("span", { style: `width:${n}%; background:${color(n)}` })), el("div", { class: "n" }, n));
+  })));
+
+  // Strengths
+  if ((R.strengths || []).length) app.append(el("h2", {}, "What's working"), el("div", { class: "card" }, el("ul", { class: "strengths" }, R.strengths.map(s => el("li", {}, s)))));
+
+  // Top fixes
+  if ((R.top_fixes || []).length) app.append(el("h2", {}, "Fix these first"), el("ol", { class: "fixes" }, R.top_fixes.map(t => {
+    const f = (R.findings || []).find(x => x.id === t.id && (!t.table || x.table === t.table)) || {};
+    return el("li", {}, el("div", {}, el("h3", {}, f.title || t.id, t.table ? el("span", { class: "muted" }, "  ·  " + t.table) : null), el("div", { class: "muted" }, t.why || "")));
+  })));
+
+  // Findings by area
+  app.append(el("h2", {}, "All findings"));
+  AREAS.forEach(a => {
+    const list = (R.findings || []).filter(f => f.area === a.key).sort((x, y) => (SEV_ORDER[x.severity] ?? 9) - (SEV_ORDER[y.severity] ?? 9));
+    app.append(el("h3", { style: "margin:22px 0 10px" }, a.label, el("span", { class: "muted small" }, "  " + S.byArea[a.key] + "/100")));
+    if (!list.length) { app.append(el("div", { class: "empty small" }, "No issues found.")); return; }
+    list.forEach(f => app.append(el("div", { class: "finding" },
+      el("div", { class: "f-head" }, el("span", { class: "chip " + f.severity }, f.severity), el("span", { class: "chip id" }, f.id), el("h3", {}, f.title || "")),
+      el("div", { class: "f-where" }, [f.table, f.where].filter(Boolean).join("  ·  ")),
+      f.detail ? el("div", {}, f.detail) : null,
+      f.fix ? el("div", { class: "f-fix" }, el("b", {}, "Fix: "), f.fix) : null,
+      f.est ? el("span", { class: "est" }, "Rough estimate: " + f.est) : null,
+      f._unscored ? el("div", { class: "unscored" }, "Shown but not scored (same check already counted 3 times in this table).") : null
+    )));
+  });
+
+  // Notes
+  if ((R.notes || []).length) app.append(el("h2", {}, "Worth checking"), el("div", { class: "card" }, R.notes.map(n => el("p", { style: "margin:6px 0" }, el("span", { class: "chip id" }, n.id || "Note"), " ", n.text))));
+
+  // Appendix
+  const A = R.appendix || {};
+  const tableOf = (cols, rows) => el("div", { class: "tbl-wrap" }, el("table", {},
+    el("thead", {}, el("tr", {}, cols.map(c => el("th", { class: c.num ? "num" : "" }, c.label)))),
+    el("tbody", {}, rows.map(r => el("tr", {}, cols.map(c => el("td", { class: c.num ? "num" : "" }, fmt(r[c.key]))))))));
+  app.append(el("h2", {}, "Appendix"));
+  if ((A.dead_fields || []).length) app.append(el("details", {}, el("summary", {}, `Dead fields (${A.dead_fields.length})`),
+    tableOf([{ key: "table", label: "Table" }, { key: "field", label: "Field" }, { key: "fill_pct", label: "% filled", num: true }], A.dead_fields)));
+  if ((A.automation_runs || []).length) app.append(el("details", {}, el("summary", {}, `Automation run history (${A.automation_runs.length})`),
+    tableOf([{ key: "name", label: "Automation" }, { key: "runs", label: "Recent runs", num: true }, { key: "failures", label: "Failures", num: true }, { key: "last_error", label: "Last error" }], A.automation_runs)));
+  if ((A.record_counts || []).length) app.append(el("details", {}, el("summary", {}, "Records per table"),
+    tableOf([{ key: "table", label: "Table" }, { key: "records", label: "Records", num: true }], A.record_counts)));
+  app.append(el("details", {}, el("summary", {}, "What this audit can't see"),
+    el("div", { class: "tbl-wrap" }, el("p", { class: "small muted" }, "These aren't available to the audit, so \"unused\" means unused anywhere it could see."),
+      el("ul", { class: "small" }, (A.not_visible || []).map(x => el("li", {}, x))))));
+
+  // CTA
+  const top = (R.top_fixes || []).slice(0, 3).map(t => {
+    const f = (R.findings || []).find(x => x.id === t.id && (!t.table || x.table === t.table)) || {};
+    return "- " + (f.title || t.id) + (t.table ? " (" + t.table + ")" : "");
+  });
+  const subject = `Airtable Audit review: ${b.name || "my base"}`;
+  const body = `Hi ${CONTACT.name.split(" ")[0]},\n\nI ran the Airtable Audit on "${b.name || "my base"}". It scored ${S.overall}/100 (${S.grade}).\n\nTop issues:\n${top.join("\n")}\n\nI'd like a review. (I'll attach or paste the report.)\n\nThanks,\n`;
+  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  app.append(el("div", { class: "cta" },
+    el("h2", {}, "Want a second pair of eyes?"),
+    el("p", {}, `I'm ${CONTACT.name}. I build and fix Airtable and Claude systems for operations teams. Send me this report and I'll tell you what I'd fix first, and how.`),
+    el("div", { class: "btns" },
+      el("a", { class: "btn primary", href: mailto, target: "_blank", rel: "noopener" }, "Email Joe for a review"),
+      el("a", { class: "btn ghost", href: CONTACT.linkedin, target: "_blank", rel: "noopener" }, "Connect on LinkedIn")),
+    el("div", { class: "fallback" }, "Button not opening your email? Write to ", el("a", { href: "mailto:" + CONTACT.email }, CONTACT.email), ".")
+  ));
+
+  app.append(el("footer", {}, "Read-only audit of structure, automations and record counts. No record values are included in this report. Time estimates are rough. Made with the free Airtable Audit by Joe Pino: claudeconsultant.net/airtable-audit"));
+}
+
+render(REPORT);
+</script>
+</body>
+</html>

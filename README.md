@@ -14,12 +14,12 @@ Give Claude your Airtable base and get back a scored audit report: what's struct
 | **Reporting & hygiene** | No snapshot table for trend reporting · interfaces organised by table instead of workflow · leftover "Copy of…" fields |
 
 You get an **A–F grade**, a score per area, **the top fixes in plain business terms**, and every finding with how to fix it.
-→ See a [sample report](https://claudeconsultant.net/airtable-audit/sample-report.html).
+→ See a [sample report](https://claudeconsultant.net/aa/sample-report.html).
 
 **Fastest way to run it:** connect Airtable in Claude, then tell Claude:
-> Run the Airtable audit from claudeconsultant.net/airtable-audit
+> Run the Airtable audit from claudeconsultant.net/aa
 
-Full guide: **[claudeconsultant.net/airtable-audit](https://claudeconsultant.net/airtable-audit/)**
+Full guide: **[claudeconsultant.net/aa](https://claudeconsultant.net/aa/)**
 
 **Read-only and private.** The skill never changes your base. It reads the structure, the automations and record counts, using exact filtered counts to measure things like how full each field is, so it barely touches your actual data. The report never includes your record values, only field and table names, counts and percentages. Everything runs inside your own Claude account.
 
@@ -35,7 +35,7 @@ You need a paid Claude plan (Pro, Max, Team or Enterprise) and access to the Air
 3. Sign in to Airtable and allow access to the workspace or base you want to audit.
 
 ### 2. Add the skill (optional: skip this and use the one-line prompt above)
-1. Download **[airtable-audit.zip](https://claudeconsultant.net/airtable-audit/airtable-audit.zip)** (don't unzip it).
+1. Download **[airtable-audit.zip](https://claudeconsultant.net/aa/airtable-audit.zip)** (don't unzip it).
 2. In Claude, go to **Settings → Capabilities**, and make sure **Code execution and file creation** is on.
 3. Under **Skills**, click **Upload skill** and choose the zip.
 
@@ -68,7 +68,7 @@ At the bottom of every report there's a button to **email me the results** for a
 
 ## What's in this repo
 ```
-skill/airtable-audit/
+skill/aa/
   SKILL.md                    how Claude runs the audit
   references/checks.md        every check: detection, severity, fix
   references/scoring.md       scoring rules, time estimates, report data shape

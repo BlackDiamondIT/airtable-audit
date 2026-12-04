@@ -1,14 +1,16 @@
-"""Build the claudeconsultant.net site into _site/ (deployed by .github/workflows/pages.yml).
+"""Build the claudeconsultant.net site into public/ (served by Vercel as-is; commit the result).
 
 Also refreshes examples/sample-report.html from examples/sample-report.json.
 
-  /                         site/index.html
-  /airtable-audit/                      site/airtable-audit/index.html   (people land here; Claude is pointed to run.md)
-  /airtable-audit/run.md                SKILL.md, made runnable from the web (absolute links, intro step)
-  /airtable-audit/checks.md, scoring.md the reference files, unchanged
-  /airtable-audit/template.txt          the report template as plain text (an .html file would be rendered, not read)
-  /airtable-audit/sample-report.html    the sample report
-  /airtable-audit/airtable-audit.zip  the installable skill
+  /                        site/index.html
+  /aa/                     site/aa/index.html  (overview, Open in Claude, For LLMs)
+  /aa/llms.txt             short overview for AI assistants
+  /aa/run.md               SKILL.md, made runnable from the web (absolute links, intro step)
+  /aa/checks.md, scoring.md  the reference files, unchanged
+  /aa/template.txt         the report template as plain text (an .html file would be rendered, not read)
+  /aa/sample-report.html   the sample report
+  /aa/airtable-audit.zip   the installable skill
+  /airtable-audit/*        rewritten to /aa/* (vercel.json)
 """
 import json
 import re
@@ -20,9 +22,39 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skill" / "airtable-audit"
 SITE_SRC = ROOT / "site"
-OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "_site"
-BASE_URL = "https://claudeconsultant.net/airtable-audit"
+OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "public"
+BASE_URL = "https://claudeconsultant.net/aa"
 REPO_URL = "https://github.com/BlackDiamondIT/airtable-audit"
+
+
+LLMS_TXT = f"""# Airtable Audit
+
+> A free, read-only audit of an Airtable base, run by the user's own AI assistant through their Airtable connector. Made by Joe Pino (https://www.linkedin.com/in/joe-pino/). Open source: {REPO_URL}
+
+If your user asked you to run the Airtable Audit, fetch the instructions and follow them:
+- {BASE_URL}/run.md: step-by-step instructions (start here)
+
+What it does:
+- Reads the base's tables, fields, automations, interface pages and record counts. List and get calls only: it never creates, changes or deletes anything.
+- Runs 50+ checks: data model (a column per month instead of a linked table, repeated field groups), fields (dead fields, wrong types, broken lookups), automations (failures, loops, secrets in scripts), assignment and access (owner dropdowns, "my records" filtering, shared logins), scale, naming.
+- Produces a scored HTML report (A to F, a score per area, top fixes). The report never contains record values, only field and table names, counts and percentages.
+
+Files:
+- {BASE_URL}/checks.md: every check, how to detect it, severity and fix
+- {BASE_URL}/scoring.md: scoring rules and the report data shape
+- {BASE_URL}/template.txt: the report template (HTML served as text)
+- {BASE_URL}/airtable-audit.zip: the same thing packaged as a Claude skill
+"""
+
+VERCEL = {
+    "cleanUrls": False,
+    "trailingSlash": True,
+    "rewrites": [
+        {"source": "/airtable-audit", "destination": "/aa/"},
+        {"source": "/airtable-audit/", "destination": "/aa/"},
+        {"source": "/airtable-audit/:path+", "destination": "/aa/:path+"},
+    ],
+}
 
 
 def fill_template(report: dict) -> str:
@@ -41,7 +73,7 @@ def run_md() -> str:
     s = s.replace("`assets/report-template.html`", f"`{BASE_URL}/template.txt`")
     intro = f"""# Airtable Audit: instructions for Claude
 
-The user asked you to run the Airtable Audit from claudeconsultant.net/airtable-audit. This page is the full set of instructions.
+The user asked you to run the Airtable Audit from claudeconsultant.net/aa. This page is the full set of instructions.
 It was written by Joe Pino (https://www.linkedin.com/in/joe-pino/). The source is public: {REPO_URL}
 
 ## Before you start
@@ -69,10 +101,11 @@ def main():
     sample = json.loads((ROOT / "examples" / "sample-report.json").read_text(encoding="utf8"))
     (ROOT / "examples" / "sample-report.html").write_text(fill_template(sample), encoding="utf8")
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    shutil.copytree(SITE_SRC, OUT)
-    aa = OUT / "airtable-audit"
+    # overwrite in place (OneDrive can lock folders, so no rmtree); remove files no longer produced
+    OUT.mkdir(exist_ok=True)
+    before = {f for f in OUT.rglob("*") if f.is_file()}
+    shutil.copytree(SITE_SRC, OUT, dirs_exist_ok=True)
+    aa = OUT / "aa"
     aa.mkdir(exist_ok=True)
     (aa / "run.md").write_text(run_md(), encoding="utf8")
     for name in ("checks.md", "scoring.md"):
@@ -83,7 +116,12 @@ def main():
         for f in sorted(SKILL.rglob("*")):
             if f.is_file():
                 z.write(f, Path("airtable-audit") / f.relative_to(SKILL))
-    (OUT / ".nojekyll").write_text("")
+    (aa / "llms.txt").write_text(LLMS_TXT, encoding="utf8")
+    (OUT / "llms.txt").write_text(LLMS_TXT, encoding="utf8")
+    (OUT / "vercel.json").write_text(json.dumps(VERCEL, indent=2), encoding="utf8")
+    after = {f for f in OUT.rglob("*") if f.is_file()}
+    for stale in before - after:
+        stale.unlink(missing_ok=True)
     for f in sorted(OUT.rglob("*")):
         if f.is_file():
             print(f"  {f.relative_to(OUT)}  {f.stat().st_size:,} B")
