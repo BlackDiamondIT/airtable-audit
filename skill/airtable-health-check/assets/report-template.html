@@ -260,7 +260,7 @@ function render(R) {
     el("div", { class: "fallback" }, "Button not opening your email? Write to ", el("a", { href: "mailto:" + CONTACT.email }, CONTACT.email), ".")
   ));
 
-  app.append(el("footer", {}, `Read-only audit of structure plus a ${b.sample_size || 200}-record sample per table. No record values are included in this report. Time estimates are rough.`));
+  app.append(el("footer", {}, "Read-only audit of structure, automations and record counts. No record values are included in this report. Time estimates are rough. Made with the free Airtable Health Check by Joe Pino: claudeconsultant.net/aa"));
 }
 
 render(REPORT);

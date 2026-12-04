@@ -1,0 +1,80 @@
+{
+  "base": { "name": "Agency Ops Hub (sample)", "audited_at": "2026-12-04", "plan": "Team", "own_logins": "No, some share or use forms",
+            "tables": 11, "fields": 286, "records_counted": 18940, "automations": 17, "interface_pages": 5, "sample_size": 200 },
+  "verdict": "A base that runs the agency day to day, but monthly reporting is built by hand and nobody can get a clean 'my clients' view. Two fixes would remove most of the weekly busywork.",
+  "strengths": [
+    "Projects, Clients and Invoices are properly linked, so every invoice traces back to a client.",
+    "14 of 17 automations ran with no failures in their recent history.",
+    "Status fields use a small, consistent set of options across tables."
+  ],
+  "top_fixes": [
+    { "id": "DM-01", "table": "Clients", "why": "Retainer revenue sits in 12 month columns, so every January someone adds fields and year-over-year reporting is copy-paste." },
+    { "id": "AU-01", "table": "Base-wide", "why": "The invoice reminder automation failed 23 times this month, so some clients never got their reminder." },
+    { "id": "AS-01", "table": "Projects", "why": "Account manager is a dropdown of names, so you can't give each person a filtered 'my projects' page." },
+    { "id": "DM-07", "table": "Leads 2025", "why": "Leads are split across a 2025 and a 2026 table, so pipeline reports need both stitched together." },
+    { "id": "AS-07", "table": "Base-wide", "why": "One shared 'ops@' login created 71% of records, so there's no trail of who changed what." }
+  ],
+  "findings": [
+    { "id": "DM-01", "area": "data_model", "severity": "high", "title": "Retainer revenue stored in a column per month",
+      "table": "Clients", "where": "Jan Retainer … Dec Retainer (12 fields)", "detail": "12 currency fields differ only by month name. A 2027 set would mean 12 more fields.",
+      "fix": "Create a Monthly Revenue table linked to Clients (Client, Month, Amount). Roll totals up to Clients and report by month from the new table.", "est": "2–6 hrs/month" },
+    { "id": "AU-01", "area": "automations", "severity": "critical", "title": "Invoice reminder automation is failing",
+      "table": "Base-wide", "where": "Automation: Overdue invoice → email client (step 2, Send email)", "detail": "23 failed runs in the last 30 days, latest yesterday. Error type: invalid recipient (empty email).",
+      "fix": "Add a condition so the automation only runs when the client's billing email is filled in, and fix the clients missing one.", "est": "1–2 hrs per 10 failed runs, plus work that silently didn't happen" },
+    { "id": "AS-01", "area": "assignment", "severity": "high", "title": "Account manager picked from a dropdown of names",
+      "table": "Projects", "where": "Account Manager (single select, 9 options that are people's names)", "detail": "There is a Team table, but Projects doesn't link to it. Two options are former staff.",
+      "fix": "Link Projects to the Team table (or use a User field if everyone has a seat). Then interface pages can filter to the viewer's own projects.", "est": "1–3 hrs/month" },
+    { "id": "DM-07", "area": "data_model", "severity": "high", "title": "Leads split into a table per year",
+      "table": "Leads 2025", "where": "Leads 2025 and Leads 2026 (same 31 fields)", "detail": "Two tables with identical structure that differ only by year.",
+      "fix": "Merge into one Leads table with a Year (or Created) field and filter by view.", "est": "2–5 hrs/month" },
+    { "id": "AS-07", "area": "assignment", "severity": "high", "title": "Signs of a shared login",
+      "table": "Base-wide", "where": "Created by: one mailbox-style account on 71% of records", "detail": "Projects and Tasks list six different assignees, but almost every record was created by the same generic account.",
+      "fix": "Give each regular user their own seat, and use forms or portal guests for occasional people.", "est": null },
+    { "id": "FD-01", "area": "fields", "severity": "high", "title": "22 dead fields",
+      "table": "Projects", "where": "22 fields under 2% filled (full list in appendix)", "detail": "None are used by a formula, lookup, automation or interface.",
+      "fix": "Hide them for 30 days, then delete the ones nobody missed.", "est": "1–2 hrs/month" },
+    { "id": "DM-02", "area": "data_model", "severity": "medium", "title": "Contacts stored as Contact 1 / Contact 2 / Contact 3",
+      "table": "Clients", "where": "Contact 1–3 Name, Email, Phone (9 fields)", "detail": "A repeating group of three contact slots.",
+      "fix": "Create a Contacts table linked to Clients, so a client can have any number of contacts." },
+    { "id": "FD-03", "area": "fields", "severity": "medium", "title": "Dates and amounts stored as text",
+      "table": "Invoices", "where": "Due Date (text), Amount Paid (text)", "detail": "Sampled values look like dates and currency, but the fields are text, so they can't be sorted, summed or used in date filters.",
+      "fix": "Convert to Date and Currency fields after cleaning the few values that won't convert." },
+    { "id": "FD-08", "area": "fields", "severity": "high", "title": "Broken lookup",
+      "table": "Invoices", "where": "Project Budget (lookup)", "detail": "The field it looked up was deleted, so the lookup is invalid.",
+      "fix": "Point the lookup at the current budget field, or delete it.", "est": "1–3 hrs/month" },
+    { "id": "AU-05", "area": "automations", "severity": "medium", "title": "Automation can trigger itself",
+      "table": "Tasks", "where": "Automation: Task updated → set Last Touched", "detail": "It watches all fields and also writes one of them, so each edit can fire a second run.",
+      "fix": "Watch only the fields that matter, or exclude Last Touched from the trigger." },
+    { "id": "SP-02", "area": "scale", "severity": "medium", "title": "Very wide table",
+      "table": "Projects", "where": "112 fields", "detail": "Wide tables are slow to load and hard to build on.",
+      "fix": "Archive the dead fields first, then move rarely used groups (billing setup, onboarding) to linked tables." },
+    { "id": "HY-01", "area": "hygiene", "severity": "low", "title": "Leftover copy fields",
+      "table": "Base-wide", "where": "7 fields named 'copy' or numbered", "detail": "Fields like 'Status copy' and 'Notes 2' suggest experiments that were never cleaned up.",
+      "fix": "Rename or delete them." }
+  ],
+  "notes": [
+    { "id": "SP-01", "text": "18,940 records is about 38% of the Team plan's 50,000 per base. Merging the Leads tables won't change that much." },
+    { "id": "AS-09", "text": "Two interface pages filter to the current user. That hides records but isn't security: anyone with base access can still open the table." }
+  ],
+  "appendix": {
+    "dead_fields": [
+      { "table": "Projects", "field": "Old Status", "fill_pct": 0 },
+      { "table": "Projects", "field": "Kickoff Notes 2", "fill_pct": 0.4 },
+      { "table": "Projects", "field": "Budget (old)", "fill_pct": 1.1 },
+      { "table": "Clients", "field": "Fax", "fill_pct": 0 }
+    ],
+    "automation_runs": [
+      { "name": "Overdue invoice → email client", "runs": "n/a", "failures": 23, "last_error": "Invalid recipient, yesterday" },
+      { "name": "New lead → Slack", "runs": "n/a", "failures": 0, "last_error": "" },
+      { "name": "Task updated → set Last Touched", "runs": "n/a", "failures": 0, "last_error": "" }
+    ],
+    "record_counts": [
+      { "table": "Tasks", "records": "9,812" },
+      { "table": "Leads 2025", "records": "3,402" },
+      { "table": "Projects", "records": "2,118" },
+      { "table": "Invoices", "records": "1,904" },
+      { "table": "Clients", "records": "412" }
+    ],
+    "not_visible": ["Views and their filters", "Extensions", "Sync configurations", "Collaborator permissions", "Record history"]
+  }
+}

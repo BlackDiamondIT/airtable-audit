@@ -14,7 +14,12 @@ Give Claude your Airtable base and get back a scored health-check report: what's
 | **Reporting & hygiene** | No snapshot table for trend reporting · interfaces organised by table instead of workflow · leftover "Copy of…" fields |
 
 You get an **A–F grade**, a score per area, **the top fixes in plain business terms**, and every finding with how to fix it.
-→ See a [sample report](examples/sample-report.html).
+→ See a [sample report](https://claudeconsultant.net/aa/sample-report.html).
+
+**Fastest way to run it:** connect Airtable in Claude, then tell Claude:
+> Run the Airtable health check from claudeconsultant.net/aa
+
+Full guide: **[claudeconsultant.net/aa](https://claudeconsultant.net/aa/)**
 
 **Read-only and private.** The skill never changes your base. It reads the structure, the automations and record counts, using exact filtered counts to measure things like how full each field is, so it barely touches your actual data. The report never includes your record values, only field and table names, counts and percentages. Everything runs inside your own Claude account.
 
@@ -29,8 +34,8 @@ You need a paid Claude plan (Pro, Max, Team or Enterprise) and access to the Air
 2. Find **Airtable** and click **Connect**.
 3. Sign in to Airtable and allow access to the workspace or base you want to audit.
 
-### 2. Add the skill
-1. Download **[airtable-health-check.zip](../../releases/latest)** (don't unzip it).
+### 2. Add the skill (optional: skip this and use the one-line prompt above)
+1. Download **[airtable-health-check.zip](https://claudeconsultant.net/aa/airtable-health-check.zip)** (don't unzip it).
 2. In Claude, go to **Settings → Capabilities**, and make sure **Code execution and file creation** is on.
 3. Under **Skills**, click **Upload skill** and choose the zip.
 
@@ -69,8 +74,10 @@ skill/airtable-health-check/
   references/scoring.md       scoring rules, time estimates, report data shape
   assets/report-template.html the report
 docs/CHECKLIST.md             the checklist with design notes
-examples/                     sample report
+examples/                     sample report (JSON + rendered HTML)
+site/                         claudeconsultant.net pages
 scripts/build.py              builds dist/airtable-health-check.zip
+scripts/build_site.py         builds the site into _site/ (deployed by GitHub Actions)
 ```
 
 ## License
