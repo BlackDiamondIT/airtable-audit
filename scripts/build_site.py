@@ -10,7 +10,7 @@ Also refreshes examples/sample-report.html from examples/sample-report.json.
   /aa/template.txt         the report template as plain text (an .html file would be rendered, not read)
   /aa/sample-report.html   the sample report
   /aa/airtable-audit.zip   the installable skill
-  /airtable-audit/*        rewritten to /aa/* (vercel.json)
+  /airtable-audit/*        redirects to /aa/* (vercel.json)
 """
 import json
 import re
@@ -49,10 +49,9 @@ Files:
 VERCEL = {
     "cleanUrls": False,
     "trailingSlash": True,
-    "rewrites": [
-        {"source": "/airtable-audit", "destination": "/aa/"},
-        {"source": "/airtable-audit/", "destination": "/aa/"},
-        {"source": "/airtable-audit/:path+", "destination": "/aa/:path+"},
+    "redirects": [
+        {"source": "/airtable-audit", "destination": "/aa/", "permanent": True},
+        {"source": "/airtable-audit/:path*", "destination": "/aa/:path*", "permanent": True},
     ],
 }
 
