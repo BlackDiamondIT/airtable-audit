@@ -5,3 +5,6 @@ public/.vercel/
 .vercel/
 public/.env*
 _site/
+.env*
+.vercel
+.env*

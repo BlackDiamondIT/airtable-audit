@@ -6,6 +6,11 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/",
+      "destination": "https://blackdiamond.consulting",
+      "permanent": false
+    },
+    {
       "source": "/airtable-audit",
       "destination": "/aa/",
       "permanent": true

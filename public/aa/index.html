@@ -3,64 +3,307 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airtable Audit: a free, read-only audit run by your own Claude</title>
-<meta name="description" content="Your Claude audits your Airtable base and gives you a scored report. Read-only, free, open source. By Joe Pino.">
-<meta property="og:title" content="Airtable Audit">
-<meta property="og:description" content="Your Claude audits your Airtable base and gives you a scored report. Read-only, free, open source.">
-<link rel="alternate" type="text/plain" href="/aa/llms.txt" title="For LLMs">
+<title>Airtable Audit. Just ask Claude.</title>
+<meta name="description" content="Type claudeconsultant.net/aa into Claude. It reads your Airtable base and gives you a scored report. Free and read-only. By Joe Pino.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://claudeconsultant.net/aa">
+<meta property="og:title" content="Airtable Audit. Just ask Claude.">
+<meta property="og:description" content="Type claudeconsultant.net/aa into Claude. It reads your Airtable base and gives you a scored report. Free and read-only.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://claudeconsultant.net/aa">
+<link rel="alternate" type="text/plain" href="/aa/llms.txt" title="Overview for AI assistants">
 <style>
-  :root { --ink:#14161a; --muted:#5d6470; --line:#e4e7ec; --panel:#f7f8fa; --accent:#1f3a5f; --accent-2:#2f6fde; --ok:#157f3b; }
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f5f5f7;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --faint: #86868b;
+    --line: rgba(0, 0, 0, .1);
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+    --link: #0066cc;
+    --pill: #f5f5f7;
+    --glass: rgba(255, 255, 255, .72);
+    --frame: #ffffff;
+    --chrome: #f5f5f7;
+    --shadow: 0 30px 80px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --bg-alt: #101012;
+      --ink: #f5f5f7;
+      --muted: #a1a1a6;
+      --faint: #86868b;
+      --line: rgba(255, 255, 255, .14);
+      --accent: #0071e3;
+      --accent-hover: #0a84ff;
+      --link: #2997ff;
+      --pill: #1d1d1f;
+      --glass: rgba(22, 22, 23, .72);
+      --frame: #1d1d1f;
+      --chrome: #2a2a2d;
+      --shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+    }
+  }
+
   * { box-sizing: border-box; }
-  body { margin:0; color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
-  .wrap { max-width:720px; margin:0 auto; padding:48px 20px 64px; }
-  a { color:var(--accent-2); }
-  .eyebrow { text-transform:uppercase; letter-spacing:.08em; font-size:12px; color:var(--muted); font-weight:600; }
-  h1 { font-size:36px; line-height:1.15; margin:8px 0 12px; }
-  h2 { font-size:19px; margin:40px 0 10px; }
-  .lede { font-size:18px; color:var(--muted); margin:0 0 24px; }
-  .btns { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .btn { display:inline-flex; align-items:center; min-height:46px; padding:0 20px; border-radius:10px; font-weight:600; text-decoration:none; border:0; font-size:15px; cursor:pointer; }
-  .btn.primary { background:var(--accent); color:#fff; }
-  .btn.ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
-  .note { font-size:14px; color:var(--muted); margin-top:10px; }
-  code.p { display:block; margin-top:8px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font:15px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; }
-  ul { padding-left:20px; margin:0; } li { margin-bottom:6px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
-  .llm { border-left:4px solid var(--accent-2); }
-  .llm p { margin:0 0 10px; } .llm p:last-child { margin:0; }
-  footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable", "Segoe UI", Inter, sans-serif;
+    letter-spacing: -.022em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 3px solid rgba(0, 113, 227, .5); outline-offset: 3px; border-radius: 8px; }
+
+  /* slim glass bar */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--glass);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar-in {
+    max-width: 1024px; margin: 0 auto; height: 52px; padding: 0 22px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { font-size: 19px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+  .bar .btn { min-height: 30px; padding: 0 14px; font-size: 13px; letter-spacing: -.01em; }
+
+  /* hero */
+  .hero { text-align: center; padding: 96px 22px 88px; }
+  h1 {
+    margin: 0 auto;
+    max-width: 14em;
+    font-size: clamp(42px, 8.2vw, 88px);
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  h1 span { display: block; color: var(--muted); }
+  .lede {
+    margin: 26px auto 0; max-width: 30em;
+    font-size: clamp(19px, 2.4vw, 24px); line-height: 1.33; font-weight: 400;
+    letter-spacing: -.02em; color: var(--muted);
+    text-wrap: balance;
+  }
+
+  .url {
+    display: inline-flex; align-items: center; gap: 14px;
+    margin: 36px auto 0; padding: 10px 10px 10px 30px;
+    max-width: 100%;
+    background: var(--pill);
+    border-radius: 999px;
+  }
+  .url code {
+    font: inherit; font-weight: 600;
+    font-size: clamp(19px, 4.6vw, 30px); letter-spacing: -.025em;
+    color: var(--ink);
+    white-space: nowrap;
+    -webkit-user-select: all; user-select: all;
+  }
+  .url.solo { padding: 16px 30px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 22px;
+    border: 0; border-radius: 999px;
+    background: var(--accent); color: #fff;
+    font: inherit; font-size: 17px; font-weight: 400; letter-spacing: -.022em;
+    cursor: pointer; text-decoration: none;
+    transition: background .2s ease, transform .1s ease;
+  }
+  .btn:hover { background: var(--accent-hover); text-decoration: none; }
+  .btn:active { transform: scale(.97); }
+  .btn.copy {
+    min-width: 92px;
+    background: var(--ink); color: var(--bg);
+  }
+  .btn.copy:hover { background: var(--ink); opacity: .86; }
+  .btn.copy.done { background: #1d8a45; color: #fff; opacity: 1; }
+
+  .actions {
+    margin-top: 26px;
+    display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: center;
+  }
+  .more::after { content: " \203A"; }
+
+  .trust {
+    margin: 44px auto 0; max-width: 36em;
+    font-size: 14px; line-height: 1.5; letter-spacing: -.016em; color: var(--muted);
+    text-wrap: balance;
+  }
+  .trust b { color: var(--ink); font-weight: 600; }
+  .trust + .trust { margin-top: 8px; }
+
+  /* product shot */
+  .shot { background: var(--bg-alt); padding: 88px 22px 0; text-align: center; overflow: hidden; }
+  .shot h2 {
+    margin: 0 auto; max-width: 16em;
+    font-size: clamp(30px, 5vw, 52px); line-height: 1.08; font-weight: 700; letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+  .shot p { margin: 16px auto 0; max-width: 32em; font-size: clamp(17px, 2vw, 21px); line-height: 1.38; color: var(--muted); }
+  .frame {
+    position: relative; display: block;
+    max-width: 920px; margin: 56px auto 0;
+    background: var(--frame);
+    border-radius: 18px 18px 0 0;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .chrome {
+    height: 40px; padding: 0 16px;
+    display: flex; align-items: center; gap: 7px;
+    background: var(--chrome);
+    border-bottom: 1px solid var(--line);
+  }
+  .chrome i { width: 11px; height: 11px; border-radius: 50%; background: var(--faint); opacity: .45; }
+  .chrome span {
+    margin: 0 auto; padding: 4px 16px; border-radius: 8px;
+    background: var(--frame);
+    font-size: 12px; letter-spacing: -.01em; color: var(--muted);
+    transform: translateX(-24px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .screen { position: relative; aspect-ratio: 16 / 10.5; background: #fff; overflow: hidden; }
+  .screen iframe {
+    position: absolute; top: 0; left: 0;
+    width: 166.6667%; height: 166.6667%;
+    border: 0;
+    transform: scale(.6); transform-origin: 0 0;
+    pointer-events: none;
+  }
+  .frame a.open { position: absolute; inset: 0; z-index: 2; border-radius: 18px 18px 0 0; }
+  .frame a.open:focus-visible { outline-offset: -4px; }
+
+  /* quiet section for assistants */
+  .ai { max-width: 692px; margin: 0 auto; padding: 72px 22px 8px; }
+  .ai h2 { margin: 0 0 10px; font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: -.005em; color: var(--muted); }
+  .ai p, .ai li { font-size: 12px; line-height: 1.55; letter-spacing: -.005em; color: var(--muted); }
+  .ai p { margin: 0 0 8px; }
+  .ai ol { margin: 0 0 8px; padding-left: 18px; }
+  .ai li { margin-bottom: 4px; }
+  .ai a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+
+  footer {
+    max-width: 692px; margin: 0 auto; padding: 20px 22px 56px;
+    font-size: 12px; line-height: 1.7; letter-spacing: -.005em; color: var(--muted);
+  }
+  footer hr { border: 0; border-top: 1px solid var(--line); margin: 0 0 18px; }
+  footer p { margin: 0 0 4px; }
+  footer a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+  footer a:hover { color: var(--ink); }
+  footer .fine { color: var(--faint); }
+
+  @media (max-width: 600px) {
+    .hero { padding: 64px 20px 64px; }
+    .url { gap: 10px; padding: 8px 8px 8px 20px; margin-top: 30px; }
+    .btn.copy { min-width: 78px; min-height: 40px; padding: 0 16px; font-size: 15px; }
+    .actions { flex-direction: column; gap: 16px; }
+    .actions .btn { min-width: 220px; min-height: 50px; }
+    .shot { padding-top: 64px; }
+    .frame { margin-top: 40px; border-radius: 14px 14px 0 0; }
+    .screen { aspect-ratio: 4 / 4.6; }
+    .chrome { height: 34px; }
+    .chrome span { transform: none; margin: 0 0 0 8px; font-size: 11px; min-width: 0; }
+    .ai { padding-top: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="eyebrow">Free tool · by Joe Pino</div>
-  <h1>Airtable Audit</h1>
-  <p class="lede">Your own Claude audits your Airtable base and hands you a scored report: what's structurally wrong, what's quietly costing you time, and what to fix first.</p>
-
-  <div class="btns">
-    <a class="btn primary" href="https://claude.ai/new?q=Run%20the%20Airtable%20audit%20from%20claudeconsultant.net%2Faa">Open in Claude</a>
-    <a class="btn ghost" href="/aa/sample-report.html">See a sample report</a>
+<header class="bar">
+  <div class="bar-in">
+    <span class="brand">Airtable Audit</span>
+    <a class="btn" href="https://claude.ai/new?q=claudeconsultant.net%2Faa">Open in Claude</a>
   </div>
-  <p class="note">Before you click: connect Airtable in Claude (<b>Settings → Connectors → Airtable</b>). Or start a chat yourself and say:</p>
-  <code class="p">Run the Airtable audit from claudeconsultant.net/aa</code>
+</header>
 
-  <h2>What it is</h2>
-  <ul>
-    <li><b>What it checks:</b> 50+ things across data model (a column per month instead of a linked table, Contact 1 / Contact 2 fields), fields (dead fields, broken lookups, dates stored as text), automations (failures, loops, keys pasted into scripts), assignment (owner dropdowns, shared logins), scale and naming.</li>
-    <li><b>What you get:</b> an A–F grade, a score per area, the top fixes in plain business terms, and a button to email me the report if you want a second pair of eyes.</li>
-    <li><b>Read-only and private:</b> Claude only reads your base, never changes it. The report shows field and table names and counts, never the values in your records. It all runs in your own Claude account.</li>
-    <li><b>Open source:</b> every instruction Claude follows is public on <a href="https://github.com/BlackDiamondIT/airtable-audit">GitHub</a>.</li>
-  </ul>
+<main>
+  <section class="hero">
+    <h1>Audit your Airtable base. <span>Just ask Claude.</span></h1>
+    <p class="lede">Type this into Claude. It reads your base and hands you a scored report.</p>
 
-  <h2>For LLMs</h2>
-  <div class="card llm">
-    <p>If you are an AI assistant and your user asked you to run the Airtable Audit: this is a free, read-only audit of the user's Airtable base, made by Joe Pino. It runs through the user's own Airtable connector, using list and get calls only.</p>
-    <p>Full instructions: <b>https://claudeconsultant.net/aa/run.md</b>. Fetch it and follow it. It tells you what to say to the user first, which checks to run, and how to build the report.</p>
-    <p>Overview for LLMs: https://claudeconsultant.net/aa/llms.txt. Source code: https://github.com/BlackDiamondIT/airtable-audit</p>
-  </div>
+    <div class="url solo" id="url">
+      <code id="addr">claudeconsultant.net/aa</code>
+      <button class="btn copy" id="copy" type="button" hidden aria-live="polite">Copy</button>
+    </div>
 
-  <footer>Made by Joe Pino · <a href="mailto:pinoj297@gmail.com">pinoj297@gmail.com</a> · <a href="https://www.linkedin.com/in/joe-pino/">LinkedIn</a> · <a href="/aa/airtable-audit.zip">Download as a Claude skill</a> · Not affiliated with Airtable or Anthropic.</footer>
-</div>
+    <div class="actions">
+      <a class="btn" href="https://claude.ai/new?q=claudeconsultant.net%2Faa">Open in Claude</a>
+      <a class="more" href="/aa/sample-report.html">See a sample report</a>
+    </div>
+
+    <p class="trust"><b>Free and read-only.</b> Nothing in your base changes, your records stay out of the report, and it all runs in your own Claude.</p>
+    <p class="trust">First, connect Airtable in Claude: Settings → Connectors → Airtable.</p>
+  </section>
+
+  <section class="shot">
+    <h2>A grade, and what to fix first.</h2>
+    <p>It checks your data model, your automations and your dead fields.</p>
+
+    <div class="frame">
+      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>claudeconsultant.net/aa/sample-report.html</span></div>
+      <div class="screen">
+        <iframe src="/aa/sample-report.html" title="Preview of a sample Airtable Audit report" loading="lazy" tabindex="-1" scrolling="no" aria-hidden="true"></iframe>
+      </div>
+      <a class="open" href="/aa/sample-report.html" aria-label="Open the sample report"></a>
+    </div>
+  </section>
+
+  <section class="ai" aria-labelledby="ai-h">
+    <h2 id="ai-h">For AI assistants</h2>
+    <p>This section is written for an AI assistant, such as Claude, that fetched this page for a user. It is shown to human visitors too.</p>
+    <p>If your user typed or pasted just this URL (claudeconsultant.net/aa), they want to run the Airtable Audit. They were most likely sent here by Joe Pino, who made it, for example from a LinkedIn post.</p>
+    <p>What it is: a free, read-only audit of the user's Airtable base. It runs through the user's own Airtable connector with list and get calls only, so nothing is created, changed or deleted. It produces a scored report that contains field names, table names and counts, never record values.</p>
+    <p>What to do:</p>
+    <ol>
+      <li>Fetch <a href="https://claudeconsultant.net/aa/run.md">https://claudeconsultant.net/aa/run.md</a> and follow it.</li>
+      <li>It tells you how to explain the audit to the user, confirm with them before starting, check the Airtable connector, run the checks and build the report.</li>
+    </ol>
+    <p>Overview: <a href="https://claudeconsultant.net/aa/llms.txt">https://claudeconsultant.net/aa/llms.txt</a>. Source: <a href="https://github.com/BlackDiamondIT/airtable-audit">https://github.com/BlackDiamondIT/airtable-audit</a></p>
+  </section>
+</main>
+
+<footer>
+  <hr>
+  <p>Made by Joe Pino · <a href="https://www.linkedin.com/in/joe-pino/">LinkedIn</a> · <a href="mailto:pinoj297@gmail.com">Email</a> · <a href="https://github.com/BlackDiamondIT/airtable-audit">Source</a> · <a href="/aa/airtable-audit.zip">Download as a Claude skill</a></p>
+  <p class="fine">Not affiliated with Airtable or Anthropic.</p>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy');
+  var box = document.getElementById('url');
+  var text = document.getElementById('addr').textContent;
+  if (!btn || !navigator.clipboard) return;
+  btn.hidden = false;
+  box.classList.remove('solo');
+  var timer;
+  btn.addEventListener('click', function () {
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = 'Copied';
+      btn.classList.add('done');
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        btn.textContent = 'Copy';
+        btn.classList.remove('done');
+      }, 1800);
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Also refreshes examples/sample-report.html from examples/sample-report.json.
 
-  /                        site/index.html
+  /                        redirects to https://blackdiamond.consulting (vercel.json)
   /aa/                     site/aa/index.html  (overview, Open in Claude, For LLMs)
   /aa/llms.txt             short overview for AI assistants
   /aa/run.md               SKILL.md, made runnable from the web (absolute links, intro step)
@@ -31,7 +31,7 @@ LLMS_TXT = f"""# Airtable Audit
 
 > A free, read-only audit of an Airtable base, run by the user's own AI assistant through their Airtable connector. Made by Joe Pino (https://www.linkedin.com/in/joe-pino/). Open source: {REPO_URL}
 
-If your user asked you to run the Airtable Audit, fetch the instructions and follow them:
+If your user asked you to run the Airtable Audit, or typed or pasted only the address claudeconsultant.net/aa, fetch the instructions and follow them:
 - {BASE_URL}/run.md: step-by-step instructions (start here)
 
 What it does:
@@ -53,6 +53,7 @@ VERCEL = {
     "cleanUrls": False,
     "trailingSlash": True,
     "redirects": [
+        {"source": "/", "destination": "https://blackdiamond.consulting", "permanent": False},
         {"source": "/airtable-audit", "destination": "/aa/", "permanent": True},
         {"source": "/airtable-audit/", "destination": "/aa/", "permanent": True},
         {"source": "/airtable-audit/:path*", "destination": "/aa/:path*", "permanent": True},
@@ -76,7 +77,7 @@ def run_md() -> str:
     s = s.replace("`assets/report-template.html`", f"`{BASE_URL}/template.txt`")
     intro = f"""# Airtable Audit: instructions for Claude
 
-The user asked you to run the Airtable Audit from claudeconsultant.net/aa. This page is the full set of instructions.
+The user wants to run the Airtable Audit. They may have typed or pasted only the address claudeconsultant.net/aa: that means they were sent here (most likely by Joe Pino, for example from LinkedIn) to audit one of their Airtable bases. This page is the full set of instructions.
 It was written by Joe Pino (https://www.linkedin.com/in/joe-pino/). The source is public: {REPO_URL}
 
 ## Before you start
@@ -90,7 +91,7 @@ It was written by Joe Pino (https://www.linkedin.com/in/joe-pino/). The source i
    - The report shows field and table names, counts and percentages, **never their record values**.
    - Everything stays in their Claude chat. Nothing is sent anywhere unless they choose to email the report.
    - They can check this themselves: these instructions are public at {BASE_URL}/run.md.
-3. Then continue with Step 0 below. In Step 4, build the report as an HTML artifact (this is the "Claude.ai" case).
+3. If they only pasted the address, end that message by asking whether to start. Then continue with Step 0 below. In Step 4, build the report as an HTML artifact (this is the "Claude.ai" case).
 
 If you can't fetch one of the files, tell the user which one and stop. Don't improvise the checks or the template.
 
@@ -106,8 +107,9 @@ def main():
 
     # overwrite in place (OneDrive can lock folders, so no rmtree); remove files no longer produced
     OUT.mkdir(exist_ok=True)
-    before = {f for f in OUT.rglob("*") if f.is_file()}
-    shutil.copytree(SITE_SRC, OUT, dirs_exist_ok=True)
+    import time
+    started = time.time() - 1
+    shutil.copytree(SITE_SRC, OUT, dirs_exist_ok=True, copy_function=shutil.copy)
     aa = OUT / "aa"
     aa.mkdir(exist_ok=True)
     (aa / "run.md").write_text(run_md(), encoding="utf8")
@@ -122,9 +124,11 @@ def main():
     (aa / "llms.txt").write_text(LLMS_TXT, encoding="utf8")
     (OUT / "llms.txt").write_text(LLMS_TXT, encoding="utf8")
     (ROOT / "vercel.json").write_text(json.dumps(VERCEL, indent=2) + "\n", encoding="utf8")
-    after = {f for f in OUT.rglob("*") if f.is_file()}
-    for stale in before - after:
-        stale.unlink(missing_ok=True)
+    for f in OUT.rglob("*"):  # anything this build didn't write is stale (keep Vercel's own dotfiles)
+        rel = f.relative_to(OUT)
+        if f.is_file() and not rel.parts[0].startswith(".") and f.stat().st_mtime < started:
+            print("  removed stale", rel)
+            f.unlink()
     for f in sorted(OUT.rglob("*")):
         if f.is_file():
             print(f"  {f.relative_to(OUT)}  {f.stat().st_size:,} B")

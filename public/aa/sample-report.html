@@ -6,90 +6,199 @@
 <title>Airtable Audit</title>
 <style>
   :root {
-    --ink: #14161a; --muted: #5d6470; --line: #e4e7ec; --panel: #f7f8fa; --bg: #ffffff;
-    --accent: #1f3a5f; --accent-2: #2f6fde;
-    --crit: #b42318; --high: #d9480f; --med: #b08800; --low: #5d6470; --ok: #157f3b;
-    --radius: 12px;
+    color-scheme: light dark;
+    --bg: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --ink2: #6e6e73; --ink3: #86868b;
+    --sep: rgba(60, 60, 67, .16); --fill: rgba(120, 120, 128, .09);
+    --blue: #0071e3; --link: #0066cc;
+    --green: #34c759; --mint: #00c8b3; --yellow: #ffcc00; --orange: #ff8d28; --red: #ff383c; --gray: #8e8e93;
+    --crit-t: #d70015; --high-t: #b34700; --med-t: #8a6100; --low-t: #6e6e73; --ok-t: #1d8a3c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 28px rgba(0, 0, 0, .05);
+    --cta-bg: #1d1d1f; --cta-ink: #f5f5f7; --cta-ink2: rgba(245, 245, 247, .72); --cta-line: rgba(255, 255, 255, .28);
+    --r-card: 22px; --r-pill: 980px;
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 56px; }
-  h1 { font-size: 26px; line-height: 1.2; margin: 0; }
-  h2 { font-size: 18px; margin: 36px 0 12px; }
-  h3 { font-size: 15px; margin: 0; }
-  .muted { color: var(--muted); }
-  .small { font-size: 13px; }
-  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); font-weight: 600; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000; --card: #1c1c1e; --ink: #f5f5f7; --ink2: #a1a1a6; --ink3: #86868b;
+      --sep: rgba(84, 84, 88, .6); --fill: rgba(120, 120, 128, .2);
+      --blue: #0a84ff; --link: #2997ff;
+      --green: #30d158; --mint: #00dac3; --yellow: #ffd600; --orange: #ff9230; --red: #ff4245; --gray: #8e8e93;
+      --crit-t: #ff6961; --high-t: #ffa94d; --med-t: #ffd60a; --low-t: #a1a1a6; --ok-t: #30d158;
+      --shadow: none;
+      --cta-bg: #1c1c1e; --cta-line: rgba(255, 255, 255, .24);
+    }
+  }
 
-  /* header */
-  .hero { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; margin-top: 10px; }
-  .ring { width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; position: relative; }
-  .ring-inner { width: 106px; height: 106px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; text-align: center; }
-  .grade { font-size: 38px; font-weight: 700; line-height: 1; }
-  .score { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .verdict { font-size: 17px; margin: 8px 0 10px; }
-  .facts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
-  .facts b { color: var(--ink); font-weight: 600; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable", "Segoe UI", Inter, Roboto, sans-serif;
+    letter-spacing: -.011em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 64px 22px 72px; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--link); }
+  .sec { color: var(--ink2); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- header ---------- */
+  .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .01em; color: var(--ink2); }
+  h1 { font-size: clamp(36px, 7.2vw, 60px); line-height: 1.06; font-weight: 700; letter-spacing: -.028em; margin-top: 8px; overflow-wrap: anywhere; }
+  .verdict { font-size: clamp(19px, 2.6vw, 23px); line-height: 1.38; letter-spacing: -.016em; color: var(--ink2); margin-top: 18px; max-width: 760px; }
+
+  .card { background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); }
+  .summary { margin-top: 40px; padding: 34px; display: grid; grid-template-columns: auto 1fr; gap: 14px 44px; align-items: center; }
+  .ring { position: relative; display: grid; place-items: center; flex: none; }
+  .ring svg { display: block; }
+  .ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .grade { font-size: 68px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+  .score { font-size: 15px; color: var(--ink2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .score b { color: var(--ink); font-weight: 600; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 22px 18px; }
+  .fact-v { font-size: 24px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .fact-l { font-size: 13px; color: var(--ink2); margin-top: 3px; }
+  .sev-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 22px; margin-top: 12px; border-top: 1px solid var(--sep); font-size: 14px; color: var(--ink2); }
+  .sev-line b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--gray); vertical-align: 1px; }
+  .dot.critical { background: var(--red); } .dot.high { background: var(--orange); } .dot.medium { background: var(--yellow); } .dot.low { background: var(--gray); }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 72px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  h2 { font-size: clamp(26px, 4.4vw, 34px); line-height: 1.12; font-weight: 700; letter-spacing: -.022em; }
+  .sec-sub { font-size: 15px; color: var(--ink2); margin-top: 6px; }
+  .text-btn { appearance: none; border: 0; background: none; padding: 6px 0; font: inherit; font-size: 15px; color: var(--link); cursor: pointer; white-space: nowrap; }
+  .text-btn:hover { text-decoration: underline; }
 
   /* scorecard */
-  .areas { display: grid; gap: 10px; }
-  .area { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 54px; gap: 12px; align-items: center; }
-  .bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
-  .bar > span { display: block; height: 100%; border-radius: 99px; }
-  .area .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .area { padding: 20px; display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .area .ring-label { font-size: 19px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .area-name { font-size: 16px; line-height: 1.25; font-weight: 600; letter-spacing: -.014em; }
+  .area-w { font-size: 13px; color: var(--ink2); margin-top: 3px; }
 
-  /* lists */
-  .strengths { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
-  .strengths li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 8px; }
-  .fixes { counter-reset: fix; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .fixes li { counter-increment: fix; display: grid; grid-template-columns: 30px 1fr; gap: 10px; }
-  .fixes li::before { content: counter(fix); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  /* grouped lists (iOS inset grouped) */
+  .group { overflow: hidden; }
+  .row { display: flex; gap: 14px; padding: 16px 20px; align-items: flex-start; position: relative; }
+  .row + .row::before, details.finding + details.finding::before, .note + .note::before {
+    content: ""; position: absolute; top: 0; left: 20px; right: 0; border-top: 1px solid var(--sep);
+  }
+  .ico { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+  .ico.ok { background: var(--green); }
+  .ico.n { background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .row-title { font-weight: 600; letter-spacing: -.014em; line-height: 1.3; }
+  .row-meta { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+  .row-sub { font-size: 15px; line-height: 1.45; color: var(--ink2); margin-top: 4px; }
 
   /* findings */
-  .finding { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; background: var(--bg); }
-  .f-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .chip { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px; color: #fff; }
-  .chip.critical { background: var(--crit); } .chip.high { background: var(--high); }
-  .chip.medium { background: var(--med); } .chip.low { background: var(--low); }
-  .chip.id { background: transparent; color: var(--muted); border: 1px solid var(--line); }
-  .f-where { font-size: 13px; color: var(--muted); }
-  .f-fix { margin-top: 6px; }
-  .f-fix b { color: var(--accent); }
-  .est { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--high); background: #fff4ec; border-radius: 6px; padding: 2px 8px; }
-  .unscored { font-size: 12px; color: var(--muted); font-style: italic; }
-  .empty { color: var(--ok); font-weight: 600; }
+  .area-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 34px 4px 10px; }
+  .area-head:first-of-type { margin-top: 0; }
+  .area-head h3 { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.018em; }
+  .area-head .meta { font-size: 14px; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  details.finding { position: relative; }
+  details.finding > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 15px 20px; outline-offset: -3px; border-radius: 4px; }
+  details > summary::-webkit-details-marker { display: none; }
+  details.finding > summary:hover { background: var(--fill); }
+  .f-main { flex: 1; min-width: 0; }
+  .f-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--ink2); }
+  .f-title { font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.016em; margin-top: 5px; }
+  .pill { display: inline-flex; align-items: center; font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: 0; padding: 4px 9px 4px 8px; border-radius: var(--r-pill); text-transform: capitalize; background: var(--fill); color: var(--low-t); }
+  .pill .dot { width: 6px; height: 6px; margin-right: 6px; vertical-align: 0; }
+  .pill.critical { color: var(--crit-t); background: color-mix(in srgb, var(--red) 13%, transparent); }
+  .pill.high { color: var(--high-t); background: color-mix(in srgb, var(--orange) 15%, transparent); }
+  .pill.medium { color: var(--med-t); background: color-mix(in srgb, var(--yellow) 20%, transparent); }
+  .check-id { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 0; color: var(--ink3); }
+  .chev { flex: none; color: var(--ink3); transition: transform .2s ease; }
+  details[open] > summary .chev { transform: rotate(180deg); }
+  .f-body { padding: 2px 20px 20px; font-size: 15px; line-height: 1.5; }
+  .f-body > * + * { margin-top: 12px; }
+  .label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ink2); margin-bottom: 2px; }
+  .f-fix { background: var(--fill); border-radius: 14px; padding: 12px 14px; }
+  .est { display: inline-block; font-size: 13px; font-weight: 500; color: var(--high-t); background: color-mix(in srgb, var(--orange) 14%, transparent); border-radius: var(--r-pill); padding: 4px 11px; }
+  .unscored { font-size: 13px; color: var(--ink2); font-style: italic; }
+  .none { color: var(--ok-t); font-weight: 500; font-size: 15px; align-items: center; }
+
+  /* notes */
+  .note { position: relative; padding: 16px 20px; font-size: 15px; line-height: 1.5; }
+  .note .check-id { display: block; margin-bottom: 3px; }
 
   /* appendix */
-  details { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; background: var(--bg); }
-  summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
-  .tbl-wrap { overflow-x: auto; padding: 0 16px 14px; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  details.app { margin-bottom: 12px; overflow: hidden; }
+  details.app > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 20px; font-weight: 600; letter-spacing: -.014em; outline-offset: -3px; }
+  details.app > summary .count { font-weight: 400; color: var(--ink2); margin-left: 8px; font-variant-numeric: tabular-nums; }
+  .app-body { padding: 0 20px 18px; font-size: 14px; }
+  .tbl-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px 9px 0; border-top: 1px solid var(--sep); vertical-align: top; }
+  th { border-top: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ink2); padding-top: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 12px; white-space: nowrap; }
+  .app-body ul { margin: 10px 0 0; padding-left: 20px; }
+  .app-body li { margin: 4px 0; }
 
-  /* CTA */
-  .cta { margin-top: 40px; background: var(--accent); color: #fff; border-radius: 16px; padding: 26px 24px; }
-  .cta h2 { margin: 0 0 6px; color: #fff; }
-  .cta p { margin: 0 0 16px; color: #dbe4f0; }
-  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; }
-  .btn.primary { background: #fff; color: var(--accent); }
-  .btn.ghost { border: 1px solid rgba(255,255,255,.5); color: #fff; }
-  .cta .fallback { margin-top: 12px; font-size: 13px; color: #c3d0e2; }
-  .cta .fallback a { color: #fff; }
-  footer { margin-top: 26px; font-size: 12px; color: var(--muted); }
+  /* ---------- CTA ---------- */
+  .cta { margin-top: 88px; background: var(--cta-bg); color: var(--cta-ink); border-radius: 30px; padding: 64px 32px 56px; text-align: center; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 22px; display: grid; place-items: center; background: linear-gradient(145deg, #2997ff, #0071e3); color: #fff; font-size: 20px; font-weight: 600; letter-spacing: .01em; }
+  .cta h2 { font-size: clamp(30px, 5.6vw, 46px); letter-spacing: -.026em; line-height: 1.08; }
+  .cta p { font-size: clamp(17px, 2.3vw, 20px); line-height: 1.42; color: var(--cta-ink2); max-width: 600px; margin: 16px auto 0; }
+  .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 26px; border-radius: var(--r-pill); font-size: 17px; font-weight: 500; letter-spacing: -.012em; text-decoration: none; transition: background .15s ease, border-color .15s ease; }
+  .btn.primary { background: #0071e3; color: #fff; }
+  .btn.primary:hover { background: #0077ed; }
+  .btn.ghost { border: 1px solid var(--cta-line); color: var(--cta-ink); }
+  .btn.ghost:hover { border-color: rgba(255, 255, 255, .6); }
+  .cta .fallback { margin-top: 22px; font-size: 14px; color: var(--cta-ink2); }
+  .cta .fallback a { color: #2997ff; text-decoration: none; }
+  .cta .fallback a:hover { text-decoration: underline; }
+  .print-only { display: none; }
 
-  @media (max-width: 560px) {
-    .hero { grid-template-columns: 1fr; justify-items: start; }
-    .area { grid-template-columns: 1fr 54px; }
-    .area .bar { grid-column: 1 / -1; grid-row: 2; }
+  footer { margin: 28px 4px 0; font-size: 12px; line-height: 1.5; color: var(--ink3); text-align: center; }
+
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 60%, transparent); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 820px) {
+    .areas { grid-template-columns: repeat(2, 1fr); }
   }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .wrap { padding: 40px 16px 56px; }
+    section { margin-top: 56px; }
+    .summary { grid-template-columns: 1fr; justify-items: center; padding: 28px 20px 24px; gap: 26px; }
+    .facts { width: 100%; grid-template-columns: repeat(2, 1fr); }
+    .sev-line { width: 100%; margin-top: 0; }
+    .areas { grid-template-columns: 1fr; gap: 0; background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); overflow: hidden; }
+    .area { background: none; box-shadow: none; border-radius: 0; padding: 14px 18px; position: relative; }
+    .area + .area::before { content: ""; position: absolute; top: 0; left: 18px; right: 0; border-top: 1px solid var(--sep); }
+    .row, .note, details.finding > summary, details.app > summary { padding-left: 16px; padding-right: 16px; }
+    .f-body, .app-body { padding-left: 16px; padding-right: 16px; }
+    .cta { margin-top: 64px; padding: 48px 22px 40px; border-radius: 26px; }
+    .btn { width: 100%; }
+  }
+
+  /* ---------- print / PDF: everything visible, light, no buttons ---------- */
   @media print {
-    .cta .btns { display: none; }
-    details { break-inside: avoid; }
+    :root {
+      --bg: #fff; --card: #fff; --ink: #1d1d1f; --ink2: #55555a; --ink3: #6e6e73;
+      --sep: rgba(60, 60, 67, .22); --fill: rgba(120, 120, 128, .08); --link: #1d1d1f;
+      --green: #34c759; --mint: #00c8b3; --yellow: #ffcc00; --orange: #ff8d28; --red: #ff383c;
+      --crit-t: #d70015; --high-t: #b34700; --med-t: #8a6100; --low-t: #55555a; --ok-t: #1d8a3c;
+      --shadow: none; --cta-bg: #fff; --cta-ink: #1d1d1f; --cta-ink2: #55555a;
+    }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-size: 11.5pt; }
+    .wrap { padding: 0; max-width: none; }
+    section { margin-top: 30pt; }
+    .card { border: 1px solid var(--sep); }
+    .btns, .text-btn, .chev, .screen-only { display: none !important; }
+    .print-only { display: block; }
+    details::details-content { content-visibility: visible; display: block; height: auto; }
     details:not([open]) > *:not(summary) { display: block; }
+    .summary, .area, .row, .note, details.finding, .cta, tr { break-inside: avoid; page-break-inside: avoid; }
+    .sec-head, .area-head, h2, h3 { break-after: avoid; page-break-after: avoid; }
+    .group, details.app { overflow: visible; }
+    .cta { margin-top: 36pt; border: 1px solid var(--sep); padding: 28pt 24pt; }
+    .cta .fallback a { color: var(--ink); }
+    .avatar { display: none; }
   }
 </style>
 </head>
@@ -397,7 +506,8 @@ function score(report) {
   return { byArea, overall, grade };
 }
 
-function color(n) { return n >= 90 ? "var(--ok)" : n >= 75 ? "#3f8f4f" : n >= 60 ? "var(--med)" : n >= 40 ? "var(--high)" : "var(--crit)"; }
+/* Ring colour follows the grade bands: A green, B mint, C yellow, D orange, F red. */
+function color(n) { return n >= 90 ? "var(--green)" : n >= 75 ? "var(--mint)" : n >= 60 ? "var(--yellow)" : n >= 40 ? "var(--orange)" : "var(--red)"; }
 
 /* ============ Rendering (text only, never innerHTML with report data) ============ */
 function el(tag, attrs, ...kids) {
@@ -405,108 +515,207 @@ function el(tag, attrs, ...kids) {
   for (const [k, v] of Object.entries(attrs || {})) {
     if (k === "class") n.className = v; else if (k === "style") n.style.cssText = v; else n.setAttribute(k, v);
   }
-  for (const c of kids.flat()) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return n;
+}
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, ...kids) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  for (const c of kids.flat(Infinity)) { if (c) n.append(c); }
   return n;
 }
 const fmt = n => (typeof n === "number" ? n.toLocaleString("en-US") : (n ?? "—"));
+
+/* Activity-ring gauge: soft track in the same hue, round-capped progress arc. */
+function ring(pct, size, stroke, label) {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, mid = size / 2, col = color(p);
+  return el("div", { class: "ring", style: `width:${size}px;height:${size}px` },
+    svg("svg", { viewBox: `0 0 ${size} ${size}`, width: size, height: size, "aria-hidden": "true" },
+      svg("circle", { cx: mid, cy: mid, r: r, fill: "none", "stroke-width": stroke, style: `stroke:${col};stroke-opacity:.18` }),
+      p > 0 ? svg("circle", { cx: mid, cy: mid, r: r, fill: "none", "stroke-width": stroke, "stroke-linecap": "round",
+        "stroke-dasharray": `${(c * p / 100).toFixed(2)} ${c.toFixed(2)}`, transform: `rotate(-90 ${mid} ${mid})`, style: `stroke:${col}` }) : null),
+    el("div", { class: "ring-label" }, label));
+}
+const checkIcon = () => el("span", { class: "ico ok" }, svg("svg", { viewBox: "0 0 20 20", width: 14, height: 14, "aria-hidden": "true" },
+  svg("path", { d: "M4.5 10.5l3.5 3.5 7.5-8", fill: "none", stroke: "#fff", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" })));
+const chevron = () => svg("svg", { class: "chev", viewBox: "0 0 20 20", width: 18, height: 18, "aria-hidden": "true" },
+  svg("path", { d: "M5 7.5l5 5 5-5", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+const sevClass = s => (Object.prototype.hasOwnProperty.call(SEV_ORDER, s) ? s : "other");
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
 
 function render(R) {
   const S = score(R);
   const app = document.getElementById("app");
   const b = R.base || {};
+  const findings = R.findings || [];
   document.title = "Airtable Audit: " + (b.name || "");
 
+  const section = (title, sub, action, ...kids) => el("section", {},
+    el("div", { class: "sec-head" }, el("div", {}, el("h2", {}, title), sub ? el("div", { class: "sec-sub" }, sub) : null), action || null),
+    kids);
+  const findFor = t => findings.find(x => x.id === t.id && (!t.table || x.table === t.table)) || {};
+
   // Header
-  const ring = el("div", { class: "ring", style: `background: conic-gradient(${color(S.overall)} ${S.overall * 3.6}deg, var(--line) 0)` },
-    el("div", { class: "ring-inner" }, el("div", {}, el("div", { class: "grade", style: `color:${color(S.overall)}` }, S.grade), el("div", { class: "score" }, S.overall + " / 100"))));
+  const sevCounts = ["critical", "high", "medium", "low"].map(s => [s, findings.filter(f => f.severity === s).length]);
+  const fact = (v, l) => el("div", {}, el("div", { class: "fact-v" }, v), el("div", { class: "fact-l" }, l));
   app.append(
-    el("div", { class: "eyebrow" }, "Airtable Audit"),
-    el("div", { class: "hero" }, ring, el("div", {},
+    el("header", {},
+      el("div", { class: "eyebrow" }, "Airtable Audit"),
       el("h1", {}, b.name || "Your base"),
-      el("p", { class: "verdict" }, R.verdict || ""),
-      el("div", { class: "facts" },
-        el("span", {}, el("b", {}, fmt(b.tables)), " tables"),
-        el("span", {}, el("b", {}, fmt(b.fields)), " fields"),
-        el("span", {}, el("b", {}, fmt(b.records_counted)), " records"),
-        el("span", {}, el("b", {}, fmt(b.automations)), " automations"),
-        el("span", {}, el("b", {}, fmt(b.interface_pages)), " interface pages"),
-        el("span", {}, "Plan: ", el("b", {}, b.plan || "—")),
-        el("span", {}, "Audited ", el("b", {}, b.audited_at || "—"))
-      )))
+      R.verdict ? el("p", { class: "verdict" }, R.verdict) : null,
+      el("div", { class: "card summary" },
+        ring(S.overall, 184, 16, el("div", {},
+          el("div", { class: "grade" }, S.grade),
+          el("div", { class: "score" }, el("b", {}, S.overall), " / 100"))),
+        el("div", { class: "facts" },
+          fact(fmt(b.tables), "Tables"),
+          fact(fmt(b.fields), "Fields"),
+          fact(fmt(b.records_counted), "Records"),
+          fact(fmt(b.automations), "Automations"),
+          fact(fmt(b.interface_pages), "Interface pages"),
+          fact(b.plan || "—", "Plan"),
+          fact(b.audited_at || "—", "Audited")),
+        el("div", { class: "sev-line" },
+          findings.length
+            ? [el("span", {}, el("b", {}, findings.length), findings.length === 1 ? " finding" : " findings"),
+               sevCounts.filter(([, n]) => n).map(([s, n]) => el("span", {}, el("span", { class: "dot " + s }), el("b", {}, n), " " + s))]
+            : el("span", {}, "No findings"))))
   );
 
   // Scorecard
-  app.append(el("h2", {}, "Scorecard"), el("div", { class: "card areas" }, AREAS.map(a => {
-    const n = S.byArea[a.key];
-    return el("div", { class: "area" }, el("div", {}, a.label, el("span", { class: "muted small" }, "  ·  " + a.weight + "%")),
-      el("div", { class: "bar" }, el("span", { style: `width:${n}%; background:${color(n)}` })), el("div", { class: "n" }, n));
-  })));
+  app.append(section("Scorecard", "Six areas, weighted into the overall score.", null,
+    el("div", { class: "areas" }, AREAS.map(a => {
+      const n = S.byArea[a.key];
+      return el("div", { class: "card area" }, ring(n, 60, 7, n),
+        el("div", {}, el("div", { class: "area-name" }, a.label), el("div", { class: "area-w" }, a.weight + "% of score")));
+    }))));
 
   // Strengths
-  if ((R.strengths || []).length) app.append(el("h2", {}, "What's working"), el("div", { class: "card" }, el("ul", { class: "strengths" }, R.strengths.map(s => el("li", {}, s)))));
+  if ((R.strengths || []).length) app.append(section("What's working", null, null,
+    el("div", { class: "card group" }, R.strengths.map(s => el("div", { class: "row" }, checkIcon(), el("div", {}, s))))));
 
   // Top fixes
-  if ((R.top_fixes || []).length) app.append(el("h2", {}, "Fix these first"), el("ol", { class: "fixes" }, R.top_fixes.map(t => {
-    const f = (R.findings || []).find(x => x.id === t.id && (!t.table || x.table === t.table)) || {};
-    return el("li", {}, el("div", {}, el("h3", {}, f.title || t.id, t.table ? el("span", { class: "muted" }, "  ·  " + t.table) : null), el("div", { class: "muted" }, t.why || "")));
-  })));
+  if ((R.top_fixes || []).length) app.append(section("Fix these first", "The changes that will pay back fastest.", null,
+    el("div", { class: "card group" }, R.top_fixes.map((t, i) => {
+      const f = findFor(t);
+      return el("div", { class: "row" }, el("span", { class: "ico n" }, i + 1),
+        el("div", {},
+          el("div", { class: "row-title" }, f.title || t.id),
+          t.table ? el("div", { class: "row-meta" }, t.table) : null,
+          t.why ? el("div", { class: "row-sub" }, t.why) : null));
+    }))));
 
   // Findings by area
-  app.append(el("h2", {}, "All findings"));
+  const findingRow = f => {
+    const sc = sevClass(f.severity);
+    const skipped = f._unscored
+      ? (PENALTY[f.severity] && AREAS.some(a => a.key === f.area)
+          ? "Shown but not scored (same check already counted 3 times in this table)."
+          : "Shown but not scored.")
+      : null;
+    return el("details", { class: "finding" },
+      el("summary", {},
+        el("div", { class: "f-main" },
+          el("div", { class: "f-meta" },
+            el("span", { class: "pill " + sc }, el("span", { class: "dot " + sc }), f.severity || "note"),
+            f.table ? el("span", {}, f.table) : null,
+            f.id ? el("span", { class: "check-id" }, f.id) : null),
+          el("div", { class: "f-title" }, f.title || f.id || "")),
+        chevron()),
+      el("div", { class: "f-body" },
+        f.where ? el("div", {}, el("span", { class: "label" }, "Where"), f.where) : null,
+        f.detail ? el("div", {}, el("span", { class: "label" }, "What we found"), f.detail) : null,
+        f.fix ? el("div", { class: "f-fix" }, el("span", { class: "label" }, "Fix"), f.fix) : null,
+        f.est ? el("div", {}, el("span", { class: "est" }, "Rough estimate: " + f.est)) : null,
+        skipped ? el("div", { class: "unscored" }, skipped) : null));
+  };
+  const bySeverity = (x, y) => (SEV_ORDER[x.severity] ?? 9) - (SEV_ORDER[y.severity] ?? 9);
+  const blocks = [];
   AREAS.forEach(a => {
-    const list = (R.findings || []).filter(f => f.area === a.key).sort((x, y) => (SEV_ORDER[x.severity] ?? 9) - (SEV_ORDER[y.severity] ?? 9));
-    app.append(el("h3", { style: "margin:22px 0 10px" }, a.label, el("span", { class: "muted small" }, "  " + S.byArea[a.key] + "/100")));
-    if (!list.length) { app.append(el("div", { class: "empty small" }, "No issues found.")); return; }
-    list.forEach(f => app.append(el("div", { class: "finding" },
-      el("div", { class: "f-head" }, el("span", { class: "chip " + f.severity }, f.severity), el("span", { class: "chip id" }, f.id), el("h3", {}, f.title || "")),
-      el("div", { class: "f-where" }, [f.table, f.where].filter(Boolean).join("  ·  ")),
-      f.detail ? el("div", {}, f.detail) : null,
-      f.fix ? el("div", { class: "f-fix" }, el("b", {}, "Fix: "), f.fix) : null,
-      f.est ? el("span", { class: "est" }, "Rough estimate: " + f.est) : null,
-      f._unscored ? el("div", { class: "unscored" }, "Shown but not scored (same check already counted 3 times in this table).") : null
-    )));
+    const list = findings.filter(f => f.area === a.key).sort(bySeverity);
+    blocks.push(el("div", { class: "area-head" }, el("h3", {}, a.label),
+      el("span", { class: "meta" }, (list.length ? plural(list.length, "finding", "findings") + "  ·  " : "") + S.byArea[a.key] + "/100")));
+    blocks.push(el("div", { class: "card group" }, list.length ? list.map(findingRow)
+      : el("div", { class: "row none" }, checkIcon(), "No issues found.")));
   });
+  const other = findings.filter(f => !AREAS.some(a => a.key === f.area)).sort(bySeverity);
+  if (other.length) blocks.push(
+    el("div", { class: "area-head" }, el("h3", {}, "Other"), el("span", { class: "meta" }, plural(other.length, "finding", "findings") + "  ·  not scored")),
+    el("div", { class: "card group" }, other.map(findingRow)));
+
+  let toggle = null;
+  if (findings.length) {
+    toggle = el("button", { class: "text-btn", type: "button" }, "Expand all");
+    toggle.addEventListener("click", () => {
+      const all = Array.from(document.querySelectorAll("details.finding"));
+      const open = all.some(d => !d.open);
+      all.forEach(d => { d.open = open; });
+      toggle.textContent = open ? "Collapse all" : "Expand all";
+    });
+  }
+  app.append(section("All findings", findings.length ? "Grouped by area, most severe first. Select a row for the detail and the fix." : null, toggle, blocks));
 
   // Notes
-  if ((R.notes || []).length) app.append(el("h2", {}, "Worth checking"), el("div", { class: "card" }, R.notes.map(n => el("p", { style: "margin:6px 0" }, el("span", { class: "chip id" }, n.id || "Note"), " ", n.text))));
+  if ((R.notes || []).length) app.append(section("Worth checking", "Not scored, but worth a look.", null,
+    el("div", { class: "card group" }, R.notes.map(n => el("div", { class: "note" }, el("span", { class: "check-id" }, n.id || "Note"), n.text)))));
 
   // Appendix
   const A = R.appendix || {};
   const tableOf = (cols, rows) => el("div", { class: "tbl-wrap" }, el("table", {},
     el("thead", {}, el("tr", {}, cols.map(c => el("th", { class: c.num ? "num" : "" }, c.label)))),
     el("tbody", {}, rows.map(r => el("tr", {}, cols.map(c => el("td", { class: c.num ? "num" : "" }, fmt(r[c.key]))))))));
-  app.append(el("h2", {}, "Appendix"));
-  if ((A.dead_fields || []).length) app.append(el("details", {}, el("summary", {}, `Dead fields (${A.dead_fields.length})`),
+  const fold = (title, count, ...kids) => el("details", { class: "card app" },
+    el("summary", {}, el("span", {}, title, count != null ? el("span", { class: "count" }, count) : null), chevron()),
+    el("div", { class: "app-body" }, kids));
+  const appendix = [];
+  if ((A.dead_fields || []).length) appendix.push(fold("Dead fields", A.dead_fields.length,
     tableOf([{ key: "table", label: "Table" }, { key: "field", label: "Field" }, { key: "fill_pct", label: "% filled", num: true }], A.dead_fields)));
-  if ((A.automation_runs || []).length) app.append(el("details", {}, el("summary", {}, `Automation run history (${A.automation_runs.length})`),
+  if ((A.automation_runs || []).length) appendix.push(fold("Automation run history", A.automation_runs.length,
     tableOf([{ key: "name", label: "Automation" }, { key: "runs", label: "Recent runs", num: true }, { key: "failures", label: "Failures", num: true }, { key: "last_error", label: "Last error" }], A.automation_runs)));
-  if ((A.record_counts || []).length) app.append(el("details", {}, el("summary", {}, "Records per table"),
+  if ((A.record_counts || []).length) appendix.push(fold("Records per table", null,
     tableOf([{ key: "table", label: "Table" }, { key: "records", label: "Records", num: true }], A.record_counts)));
-  app.append(el("details", {}, el("summary", {}, "What this audit can't see"),
-    el("div", { class: "tbl-wrap" }, el("p", { class: "small muted" }, "These aren't available to the audit, so \"unused\" means unused anywhere it could see."),
-      el("ul", { class: "small" }, (A.not_visible || []).map(x => el("li", {}, x))))));
+  appendix.push(fold("What this audit can't see", null,
+    el("p", { class: "sec" }, "These aren't available to the audit, so \"unused\" means unused anywhere it could see."),
+    el("ul", {}, (A.not_visible || []).map(x => el("li", {}, x)))));
+  app.append(section("Appendix", null, null, appendix));
 
   // CTA
   const top = (R.top_fixes || []).slice(0, 3).map(t => {
-    const f = (R.findings || []).find(x => x.id === t.id && (!t.table || x.table === t.table)) || {};
+    const f = findFor(t);
     return "- " + (f.title || t.id) + (t.table ? " (" + t.table + ")" : "");
   });
   const subject = `Airtable Audit review: ${b.name || "my base"}`;
   const body = `Hi ${CONTACT.name.split(" ")[0]},\n\nI ran the Airtable Audit on "${b.name || "my base"}". It scored ${S.overall}/100 (${S.grade}).\n\nTop issues:\n${top.join("\n")}\n\nI'd like a review. (I'll attach or paste the report.)\n\nThanks,\n`;
   const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const initials = CONTACT.name.split(" ").map(w => w[0]).join("").slice(0, 2);
   app.append(el("div", { class: "cta" },
+    el("div", { class: "avatar", "aria-hidden": "true" }, initials),
     el("h2", {}, "Want a second pair of eyes?"),
     el("p", {}, `I'm ${CONTACT.name}. I build and fix Airtable and Claude systems for operations teams. Send me this report and I'll tell you what I'd fix first, and how.`),
     el("div", { class: "btns" },
       el("a", { class: "btn primary", href: mailto, target: "_blank", rel: "noopener" }, "Email Joe for a review"),
       el("a", { class: "btn ghost", href: CONTACT.linkedin, target: "_blank", rel: "noopener" }, "Connect on LinkedIn")),
-    el("div", { class: "fallback" }, "Button not opening your email? Write to ", el("a", { href: "mailto:" + CONTACT.email }, CONTACT.email), ".")
+    el("div", { class: "fallback" },
+      el("span", { class: "screen-only" }, "Button not opening your email? "), "Write to ",
+      el("a", { href: "mailto:" + CONTACT.email, target: "_blank", rel: "noopener" }, CONTACT.email), "."),
+    el("div", { class: "fallback print-only" }, "LinkedIn: " + CONTACT.linkedin)
   ));
 
-  app.append(el("footer", {}, "Read-only audit of structure, automations and record counts. No record values are included in this report. Time estimates are rough. Made with the free Airtable Audit by Joe Pino: claudeconsultant.net/airtable-audit"));
+  app.append(el("footer", {}, "Read-only audit of structure, automations and record counts. No record values are included in this report. Time estimates are rough. Made with the free Airtable Audit by Joe Pino: claudeconsultant.net/aa"));
 }
 
 render(REPORT);
+
+/* Print / save as PDF: open every collapsed row so nothing is left out, then restore. */
+(function () {
+  let reopened = [];
+  const openAll = () => { document.querySelectorAll("details:not([open])").forEach(d => { d.open = true; reopened.push(d); }); };
+  const restore = () => { reopened.forEach(d => { d.open = false; }); reopened = []; };
+  window.addEventListener("beforeprint", openAll);
+  window.addEventListener("afterprint", restore);
+})();
 </script>
 </body>
 </html>

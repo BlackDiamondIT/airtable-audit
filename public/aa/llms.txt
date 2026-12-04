@@ -2,7 +2,7 @@
 
 > A free, read-only audit of an Airtable base, run by the user's own AI assistant through their Airtable connector. Made by Joe Pino (https://www.linkedin.com/in/joe-pino/). Open source: https://github.com/BlackDiamondIT/airtable-audit
 
-If your user asked you to run the Airtable Audit, fetch the instructions and follow them:
+If your user asked you to run the Airtable Audit, or typed or pasted only the address claudeconsultant.net/aa, fetch the instructions and follow them:
 - https://claudeconsultant.net/aa/run.md: step-by-step instructions (start here)
 
 What it does:
