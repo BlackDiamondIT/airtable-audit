@@ -54,6 +54,7 @@ VERCEL = {
     "trailingSlash": True,
     "redirects": [
         {"source": "/airtable-audit", "destination": "/aa/", "permanent": True},
+        {"source": "/airtable-audit/", "destination": "/aa/", "permanent": True},
         {"source": "/airtable-audit/:path*", "destination": "/aa/:path*", "permanent": True},
     ],
 }

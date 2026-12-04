@@ -11,6 +11,11 @@
       "permanent": true
     },
     {
+      "source": "/airtable-audit/",
+      "destination": "/aa/",
+      "permanent": true
+    },
+    {
       "source": "/airtable-audit/:path*",
       "destination": "/aa/:path*",
       "permanent": true
